@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and later: the freezer list and the settings go to the user's Google backup and to a
+     new phone. The saved PDF sheets do not (they can be made again from the list). -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="database" path="freezer-db" />
+        <include domain="sharedpref" path="settings.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="database" path="freezer-db" />
+        <include domain="sharedpref" path="settings.xml" />
+    </device-transfer>
+</data-extraction-rules>

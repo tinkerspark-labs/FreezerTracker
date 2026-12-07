@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android Auto Backup (devices before Android 12): only the freezer list and the settings are saved. -->
+<full-backup-content>
+    <include domain="database" path="freezer-db" />
+    <include domain="sharedpref" path="settings.xml" />
+</full-backup-content>

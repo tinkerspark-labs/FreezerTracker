@@ -1,0 +1,5 @@
+FreezerTracker
+Copyright 2026 Tinkerspark Labs
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+It uses third-party libraries (Jetpack Compose, Room) under their own licences (Apache-2.0).

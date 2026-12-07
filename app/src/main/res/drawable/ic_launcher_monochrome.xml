@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Single-colour Stacked Tubs for Android's themed icons (the system tints it).
+         Lids are separated from the tubs by a 1 unit gap so the three tubs still read. -->
+
+    <!-- Bottom tub -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M32,67H76a3,3 0 0 1 3,3V79a3,3 0 0 1 -3,3H32a3,3 0 0 1 -3,-3V70a3,3 0 0 1 3,-3z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M28,62H80a2,2 0 0 1 2,2a2,2 0 0 1 -2,2H28a2,2 0 0 1 -2,-2a2,2 0 0 1 2,-2z" />
+
+    <!-- Middle tub -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M32,47H76a3,3 0 0 1 3,3V59a3,3 0 0 1 -3,3H32a3,3 0 0 1 -3,-3V50a3,3 0 0 1 3,-3z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M28,42H80a2,2 0 0 1 2,2a2,2 0 0 1 -2,2H28a2,2 0 0 1 -2,-2a2,2 0 0 1 2,-2z" />
+
+    <!-- Top tub -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M32,27H76a3,3 0 0 1 3,3V39a3,3 0 0 1 -3,3H32a3,3 0 0 1 -3,-3V30a3,3 0 0 1 3,-3z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M28,22H80a2,2 0 0 1 2,2a2,2 0 0 1 -2,2H28a2,2 0 0 1 -2,-2a2,2 0 0 1 2,-2z" />
+</vector>
