@@ -20,6 +20,8 @@ jobs:
           distribution: temurin
           java-version: 17
           cache: gradle
+      - name: Make the Gradle wrapper executable
+        run: chmod +x gradlew
       - name: Build, unit tests and test compile
         run: ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin --no-daemon
       - name: Lint

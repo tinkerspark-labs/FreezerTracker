@@ -2,6 +2,9 @@
 
 What changed in each release, newest first.
 
+## 1.0.1 (7 December 2026)
+- **Build:** the automatic build now makes the Gradle wrapper executable before it runs. The app is unchanged.
+
 ## 1.0.0 (23 November 2026)
 **New**
 - **Freezer list:** add, edit and delete dishes, and change quantities with − and +.
