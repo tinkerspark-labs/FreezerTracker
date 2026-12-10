@@ -2,6 +2,18 @@
 
 What changed in each release, newest first.
 
+## 1.1.0 (10 December 2026)
+**New**
+- **Several freezers:** switch with the chips under the header, and add, rename or delete freezers in Settings > Freezers. Your existing dishes move into one freezer called "Freezer".
+- **Date frozen:** each dish can carry the date it was frozen (new dishes start with today). The list shows how long ago, and marks dishes as old after a limit you choose in Settings.
+- **Sort:** dishes in each category by name, oldest first or newest first.
+- **Sheets per freezer:** one printed sheet per freezer, with its name in the title, and saved sheets kept per freezer.
+- **Backup version 2:** the file holds every freezer and the dates. Older files still load as one freezer, but older versions of the app cannot read the new file.
+- **iOS:** an iPhone version shares the same screens; it is built automatically but has not been released.
+
+## 1.1.0-ios-preview.1 (8 December 2026)
+- **Build only:** a preview of work in progress. The Android app now shares its screens with a new iOS version, and there are three sheet looks to print (Farmhouse, Frost, Chalk). The iOS build is being checked by the automatic build and is not released.
+
 ## 1.0.1 (7 December 2026)
 - **Build:** the automatic build now makes the Gradle wrapper executable before it runs. The app is unchanged.
 

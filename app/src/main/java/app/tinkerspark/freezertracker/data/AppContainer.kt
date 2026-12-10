@@ -13,9 +13,9 @@ class AppContainer(context: Context) {
             context,
             AppDatabase::class.java,
             "freezer-db"
-        ).build()
+        ).addMigrations(MIGRATION_1_2).build()
     }
 
     // Repository that abstracts the DAO.
-    val repository: ItemRepository by lazy { ItemRepository(database) }
+    val repository: ItemRepository by lazy { ItemRepository(database) { System.currentTimeMillis() } }
 }

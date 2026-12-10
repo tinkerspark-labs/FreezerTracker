@@ -16,4 +16,5 @@ local.properties
 
 .public-*.json
 /app/build/
+/shared/build/
 .idea/

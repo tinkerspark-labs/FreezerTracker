@@ -24,4 +24,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "Freezer-Tracker"
 include(":app")
+include(":shared")
  

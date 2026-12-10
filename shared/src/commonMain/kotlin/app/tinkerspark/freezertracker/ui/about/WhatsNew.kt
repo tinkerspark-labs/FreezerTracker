@@ -1,0 +1,36 @@
+package app.tinkerspark.freezertracker.ui.about
+
+/** One release's notes. Pure Kotlin (no Android imports) so it can be unit tested. */
+data class ReleaseNotes(val version: String, val title: String, val items: List<String>)
+
+/**
+ * What's new, newest release first. Add a new entry at the top when you bump `versionName`
+ * in app/build.gradle.kts.
+ */
+val RELEASE_NOTES: List<ReleaseNotes> = listOf(
+    ReleaseNotes(
+        version = "1.1",
+        title = "Several freezers and dates frozen",
+        items = listOf(
+            "Keep more than one freezer. Tap a freezer under the header to switch, and add, rename or delete freezers in Settings > Freezers.",
+            "Each dish can have a date frozen. The list shows \"Frozen 3 Nov · 5 wks\", and marks a dish \"old\" after a time you choose in Settings (6 months to start with).",
+            "Sort the dishes in each category by name, oldest first or newest first.",
+            "One printed sheet per freezer, with the freezer's name in the title. The Sheet screen has a freezer picker and keeps each freezer's saved sheets apart.",
+            "Backups now hold every freezer and the dates. Older backup files still load, as a single freezer. A backup made by this version cannot be read by the earlier version of the app."
+        )
+    ),
+    ReleaseNotes(
+        version = "1.0",
+        title = "First full release",
+        items = listOf(
+            "Keep your freezer list: add, edit and delete dishes, and change quantities with − and +.",
+            "Print-ready A5 sheet with circled countdown numbers. Long lists continue onto a second page.",
+            "Saved sheets: keep several, see which are out of date, update them with the latest data or delete them.",
+            "Three themes in Settings: Farmhouse Pantry (default), Frost Dashboard and Chalkboard Larder.",
+            "Back up your list to a file and restore it later. If your phone has Google backup on, Android also saves your list there.",
+            "A circled number shows how many portions are left, like the numbers on the printed sheet, and fills in when there is one. The Sheet screen shows a picture of each saved sheet.",
+            "Three sheet looks to print, matching the app themes: Farmhouse, Frost and Chalk. They use thin rules and no solid colour, so they are light on ink for a home laser or inkjet printer on white paper.",
+            "Dictate: say \"I have 14 butter chicken\" and the dish is added with its number, category guessed. You check it first, and a dish already on the list gets the number added to it."
+        )
+    )
+)

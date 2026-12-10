@@ -23,7 +23,7 @@ class ItemRepositoryTest {
             ApplicationProvider.getApplicationContext(),
             AppDatabase::class.java
         ).allowMainThreadQueries().build()
-        repository = ItemRepository(db)
+        repository = ItemRepository(db) { System.currentTimeMillis() }
     }
 
     @After
@@ -35,18 +35,30 @@ class ItemRepositoryTest {
         ItemData(id = id, name = name, category = Category.MEALS, quantity = quantity, updatedAt = 0L)
 
     @Test
-    fun replaceAllSwapsTheWholeListAndIgnoresIds() = runBlocking {
+    fun restoreSwapsEverythingAndIgnoresIds() = runBlocking {
         repository.add(item("Old", 1))
-        repository.replaceAll(listOf(item("A", 2, id = 7), item("B", 3, id = 7)))
-        val names = repository.items.first().map { it.name }.sorted()
-        assertEquals(listOf("A", "B"), names)
+        repository.restore(
+            listOf(
+                FreezerWithItems("Kitchen", listOf(item("A", 2, id = 7), item("B", 3, id = 7))),
+                FreezerWithItems("Garage", listOf(item("C", 1, id = 7).copy(frozenAt = 99L)))
+            )
+        )
+        val freezers = repository.freezers.first()
+        assertEquals(listOf("Kitchen", "Garage"), freezers.map { it.name })
+        val items = repository.items.first()
+        assertEquals(listOf("A", "B"), items.filter { it.freezerId == freezers[0].id }.map { it.name }.sorted())
+        val garage = items.single { it.freezerId == freezers[1].id }
+        assertEquals("C", garage.name)
+        assertEquals(99L, garage.frozenAt)
+        assertEquals(3, items.size)
     }
 
     @Test
-    fun replaceAllWithAnEmptyListEmptiesTheTable() = runBlocking {
+    fun restoreWithNothingLeavesOneEmptyFreezer() = runBlocking {
         repository.add(item("Old", 1))
-        repository.replaceAll(emptyList())
+        repository.restore(emptyList())
         assertEquals(0, repository.items.first().size)
+        assertEquals(1, repository.freezers.first().size)
     }
 
     @Test

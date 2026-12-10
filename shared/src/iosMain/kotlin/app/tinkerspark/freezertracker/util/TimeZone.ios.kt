@@ -1,0 +1,9 @@
+package app.tinkerspark.freezertracker.util
+
+import platform.Foundation.NSDate
+import platform.Foundation.NSTimeZone
+import platform.Foundation.dateWithTimeIntervalSince1970
+import platform.Foundation.localTimeZone
+
+actual fun timeZoneOffsetMillis(atMillis: Long): Long =
+    NSTimeZone.localTimeZone.secondsFromGMTForDate(NSDate.dateWithTimeIntervalSince1970(atMillis / 1000.0)) * 1000L

@@ -39,6 +39,7 @@ class ItemDaoTest {
             quantity = 5,
             updatedAt = System.currentTimeMillis()
         )
+        db.freezerDao().ensureOne()
         dao.insert(entity)
         val items = dao.observeAll().first()
         assertEquals(1, items.size)

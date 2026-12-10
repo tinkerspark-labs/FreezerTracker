@@ -1,0 +1,47 @@
+# XcodeGen description of the iOS app shell. On a Mac: `brew install xcodegen && cd iosApp && xcodegen`,
+# then open FreezerTracker.xcodeproj. The Kotlin framework ("Shared") is built by Gradle from a build phase.
+name: FreezerTracker
+options:
+  bundleIdPrefix: app.tinkerspark
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.1"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    # The shared framework is built for Apple-silicon simulators and devices only (no Intel simulator).
+    EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
+targets:
+  FreezerTracker:
+    type: application
+    platform: iOS
+    sources:
+      - iosApp
+    info:
+      path: iosApp/Info.plist
+      properties:
+        CFBundleDisplayName: Freezer Tracker
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        ITSAppUsesNonExemptEncryption: false
+        NSMicrophoneUsageDescription: Freezer Tracker listens only while you tap the microphone, to turn what you say into list items.
+        NSSpeechRecognitionUsageDescription: Freezer Tracker turns what you say into list items. Speech is recognised on the phone when your language allows it.
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.tinkerspark.freezertracker
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # DEVELOPMENT_TEAM: <your Apple team id; needed to run on a device or publish>
+        FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        OTHER_LDFLAGS: "$(inherited) -framework Shared"
+    preBuildScripts:
+      - name: Build the Kotlin framework
+        basedOnDependencyAnalysis: false
+        script: |
+          cd "$SRCROOT/.."
+          ./gradlew :shared:embedAndSignAppleFrameworkForXcode
