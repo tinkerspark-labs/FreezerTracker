@@ -27,9 +27,9 @@ fun AboutScreen(dishes: Int, portions: Int, updates: UpdateViewModel?, onBack: (
     val app = rememberAppInfo()
     val updated = remember(app.installedAtMillis) { app.installedAtMillis?.let { formatDateTime(it) } }
 
-    AppScreen(title = "About", subtitle = "Freezer-Tracker", onBack = onBack) {
+    AppScreen(title = "About", subtitle = "Freezer Tracker", onBack = onBack) {
         SectionCard {
-            Text("Freezer-Tracker", style = MaterialTheme.typography.titleLarge)
+            Text("Freezer Tracker", style = MaterialTheme.typography.titleLarge)
             Text("Version ${app.versionName} (build ${app.buildNumber})", style = MaterialTheme.typography.bodyLarge)
             Text(
                 if (app.isDebugBuild) "Debug build, for testing" else "Release build",

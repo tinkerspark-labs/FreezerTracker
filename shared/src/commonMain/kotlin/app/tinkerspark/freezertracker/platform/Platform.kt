@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.ImageBitmap
 import app.tinkerspark.freezertracker.sheet.SheetPlan
 import app.tinkerspark.freezertracker.sheet.SheetStyle
+import app.tinkerspark.freezertracker.update.AvailableUpdate
 
 /*
  * Everything the shared code needs from the phone, written as plain interfaces. Android and iOS each provide
@@ -27,10 +28,13 @@ interface SettingsStore {
     fun putString(key: String, value: String)
 }
 
-/** Where news of a newer version comes from. Only Android has one: the App Store updates iOS apps itself. */
+/**
+ * Where the app is published, and so where news of a newer version comes from. GitHub releases is the only one so far;
+ * a store would be another implementation. With none (iOS, and Android store builds) the app does not check.
+ */
 interface UpdateSource {
-    /** GitHub's JSON about the latest release, or null when none is published. Throws when it cannot be read. */
-    suspend fun latestRelease(): String?
+    /** The latest published version and the link to get it, or null when nothing is published. Throws when it cannot be read. */
+    suspend fun latestRelease(): AvailableUpdate?
 }
 
 /** A sheet could not be written to or read from storage. */

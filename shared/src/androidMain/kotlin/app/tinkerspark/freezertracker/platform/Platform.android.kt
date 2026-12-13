@@ -1,10 +1,12 @@
 package app.tinkerspark.freezertracker.platform
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
@@ -34,6 +36,17 @@ import java.util.Locale
 actual fun formatDateTime(millis: Long): String =
     SimpleDateFormat("d MMM yyyy, h:mm a", Locale.getDefault()).format(Date(millis))
 
+/** False in a store build, which drops the permission (see app/src/store). That also switches the update check off. */
+fun canCheckForUpdates(context: Context): Boolean =
+    context.checkSelfPermission(Manifest.permission.INTERNET) == PackageManager.PERMISSION_GRANTED
+
+private fun internetNote(context: Context): String = if (canCheckForUpdates(context)) {
+    "It uses the internet only to ask GitHub whether a newer version has been released, when you tap Check for updates " +
+        "and once a week when you open the app (you can switch the weekly check off above). Nothing about your list is sent. "
+} else {
+    "It has no internet access. "
+}
+
 @Composable
 actual fun rememberAppInfo(): AppInfo {
     val context = LocalContext.current
@@ -44,9 +57,7 @@ actual fun rememberAppInfo(): AppInfo {
             buildNumber = PackageInfoCompat.getLongVersionCode(info),
             isDebugBuild = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0,
             installedAtMillis = info.lastUpdateTime,
-            privacyNote = "This app has no account and no tracking. It uses the internet only to ask GitHub whether a newer version " +
-                "has been released, when you tap Check for updates and once a week when you open the app (you can switch the weekly " +
-                "check off above). Nothing about your list is sent. If your phone has Google backup turned on, " +
+            privacyNote = "This app has no account and no tracking. " + internetNote(context) + "If your phone has Google backup turned on, " +
                 "Android may also save your list (not the PDF sheets) to your Google account and restore it on a new phone. " +
                 "Dictate uses the microphone only when you tap it. It listens on the phone, offline, when it can; " +
                 "otherwise Android's own speech service opens, which may send your voice to Google."

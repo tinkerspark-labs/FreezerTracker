@@ -9,7 +9,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.tinkerspark.freezertracker.platform.AndroidSettingsStore
 import app.tinkerspark.freezertracker.platform.AndroidSheetStore
-import app.tinkerspark.freezertracker.platform.AndroidUpdateSource
+import app.tinkerspark.freezertracker.platform.GitHubUpdateSource
+import app.tinkerspark.freezertracker.platform.canCheckForUpdates
 import app.tinkerspark.freezertracker.ui.edit.EditItemViewModel
 import app.tinkerspark.freezertracker.ui.list.ItemListViewModel
 import app.tinkerspark.freezertracker.ui.sheet.SheetViewModel
@@ -45,7 +46,7 @@ class MainActivity : ComponentActivity() {
         val settings = AndroidSettingsStore(getSharedPreferences(PREFS_NAME, MODE_PRIVATE))
         val updateViewModel: UpdateViewModel by viewModels {
             viewModelFactory {
-                initializer { UpdateViewModel(UpdateChecker(AndroidUpdateSource(), settings) { System.currentTimeMillis() }) }
+                initializer { UpdateViewModel(UpdateChecker(GitHubUpdateSource(), settings) { System.currentTimeMillis() }) }
             }
         }
 
@@ -57,7 +58,8 @@ class MainActivity : ComponentActivity() {
                 sheetViewModel = sheetViewModel,
                 voiceViewModel = voiceViewModel,
                 settings = settings,
-                updates = updateViewModel
+                // A store updates the app itself, and Google Play does not allow a link to an outside download.
+                updates = if (canCheckForUpdates(this)) updateViewModel else null
             )
         }
     }

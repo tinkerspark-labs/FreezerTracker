@@ -19,8 +19,8 @@ android {
         applicationId = "app.tinkerspark.freezertracker"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.2.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -43,6 +43,11 @@ android {
                 enable = false
             }
         }
+    }
+    // A build for an app store: ./gradlew :app:bundleRelease -Pstore
+    if (providers.gradleProperty("store").isPresent) {
+        sourceSets.named("debug") { manifest.srcFile("src/store/AndroidManifest.xml") }
+        sourceSets.named("release") { manifest.srcFile("src/store/AndroidManifest.xml") }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

@@ -134,7 +134,7 @@ private fun ListHeader(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Freezer-Tracker", style = MaterialTheme.typography.titleLarge)
+                    Text("Freezer Tracker", style = MaterialTheme.typography.titleLarge)
                     if (themeId != AppThemeId.FROST) {
                         Text(
                             "${counted(dishes, "dish", "dishes")} · ${counted(portions, "portion", "portions")}",

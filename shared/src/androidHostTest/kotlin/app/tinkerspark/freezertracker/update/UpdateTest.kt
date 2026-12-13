@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UpdateTest {
-    private fun release(tag: String, url: String = "$RELEASES_PAGE/download/$tag/FreezerTracker.apk") =
+    private fun json(tag: String, url: String = "$RELEASES_PAGE/download/$tag/FreezerTracker.apk") =
         """{"tag_name": "$tag", "body": "say \"tag_name\": \"v9\"", "assets": [{"browser_download_url": "$url"}]}"""
 
     private class Settings : SettingsStore {
@@ -19,9 +19,11 @@ class UpdateTest {
         override fun putString(key: String, value: String) { values[key] = value }
     }
 
-    private class Source(var answer: () -> String?) : UpdateSource {
+    private fun release(version: String) = AvailableUpdate(version, "link")
+
+    private class Source(var answer: () -> AvailableUpdate?) : UpdateSource {
         var calls = 0
-        override suspend fun latestRelease(): String? { calls++; return answer() }
+        override suspend fun latestRelease(): AvailableUpdate? { calls++; return answer() }
     }
 
     @Test
@@ -37,9 +39,9 @@ class UpdateTest {
 
     @Test
     fun theLinkIsOurApkOrTheReleasesPage() {
-        assertEquals("$RELEASES_PAGE/download/v1.3.0/FreezerTracker.apk", updateFrom(release("v1.3.0"), "1.2")?.downloadUrl)
-        assertEquals(RELEASES_PAGE, updateFrom(release("v1.3.0", "https://example.com/bad.apk"), "1.2")?.downloadUrl)
-        assertNull(updateFrom(release("v1.2.0"), "1.2"))
+        assertEquals("1.3.0", githubRelease(json("v1.3.0")).version)
+        assertEquals("$RELEASES_PAGE/download/v1.3.0/FreezerTracker.apk", githubRelease(json("v1.3.0")).downloadUrl)
+        assertEquals(RELEASES_PAGE, githubRelease(json("v1.3.0", "https://example.com/bad.apk")).downloadUrl)
     }
 
     @Test
@@ -47,7 +49,8 @@ class UpdateTest {
         val settings = Settings()
         assertEquals(UpdateResult.NoRelease, UpdateChecker(Source { null }, settings) { 0 }.check("1.2"))
         assertEquals(UpdateResult.Failed, UpdateChecker(Source { error("offline") }, settings) { 0 }.check("1.2"))
-        assertEquals(UpdateResult.Failed, UpdateChecker(Source { "<html>" }, settings) { 0 }.check("1.2"))
+        assertEquals(UpdateResult.Failed, UpdateChecker(Source { githubRelease("<html>") }, settings) { 0 }.check("1.2"))
+        assertEquals(UpdateResult.UpToDate, UpdateChecker(Source { release("1.2.0") }, settings) { 0 }.check("1.2"))
     }
 
     @Test
@@ -56,7 +59,7 @@ class UpdateTest {
         val source = Source { error("offline") }
         val checker = UpdateChecker(source, Settings()) { now }
         assertNull(checker.checkOnOpen("1.2"))
-        source.answer = { release("v1.3.0") }
+        source.answer = { release("1.3.0") }
         assertEquals("1.3.0", checker.checkOnOpen("1.2")?.version)
         assertNull(checker.checkOnOpen("1.2"))
         assertEquals(2, source.calls)
@@ -67,13 +70,13 @@ class UpdateTest {
     @Test
     fun laterAndTheSwitchKeepItQuiet() = runBlocking {
         var now = 1000L
-        val source = Source { release("v1.3.0") }
+        val source = Source { release("1.3.0") }
         val checker = UpdateChecker(source, Settings()) { now }
         checker.later(checker.checkOnOpen("1.2")!!)
         now += UPDATE_CHECK_EVERY_MS
         assertNull(checker.checkOnOpen("1.2"))
         assertTrue(checker.check("1.2") is UpdateResult.Available)
-        source.answer = { release("v1.4.0") }
+        source.answer = { release("1.4.0") }
         now += UPDATE_CHECK_EVERY_MS
         assertEquals("1.4.0", checker.checkOnOpen("1.2")?.version)
         checker.weekly = false

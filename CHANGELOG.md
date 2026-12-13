@@ -2,6 +2,10 @@
 
 What changed in each release, newest first.
 
+## 1.2.1 (13 December 2026)
+- **Name:** the app is now shown as Freezer Tracker, without the hyphen.
+- **Build:** a store build (`-Pstore`) leaves out the update check and the internet permission.
+
 ## 1.2.0 (13 December 2026)
 **New**
 - **Update check (Android):** the app can say when a newer version is out and link to the download, from the About screen or once a week (which you can switch off). It is the app's only use of the internet, and nothing about your list is sent.

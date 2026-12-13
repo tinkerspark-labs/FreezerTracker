@@ -13,7 +13,7 @@ private const val PREF_WEEKLY = "updateWeekly"
 private const val PREF_LAST_CHECK = "updateLastCheck"
 private const val PREF_SKIPPED = "updateSkipped"
 
-/** A release newer than the installed app, and the link the Download button opens. */
+/** A published version, and the link the Download button opens. */
 data class AvailableUpdate(val version: String, val downloadUrl: String)
 
 /** What a check found. */
@@ -40,14 +40,12 @@ private val TAG_NAME = Regex("\"tag_name\"\\s*:\\s*\"([^\"\\\\]*)\"")
 private val APK_URL = Regex("\"browser_download_url\"\\s*:\\s*\"(${Regex.escape("$RELEASES_PAGE/download/")}[^\"\\\\]*\\.apk)\"")
 
 /**
- * The update in GitHub's answer about the latest release, or null when it is not newer than [installed]. The link is
- * the release's APK when it is in our own releases, otherwise the releases page: nothing else in the answer is opened.
+ * GitHub's answer about the latest release. The link is the release's APK when it is in our own releases, otherwise the
+ * releases page: nothing else in the answer is opened.
  */
-fun updateFrom(json: String, installed: String): AvailableUpdate? {
+fun githubRelease(json: String): AvailableUpdate {
     val tag = TAG_NAME.find(json)?.groupValues?.get(1) ?: throw IllegalArgumentException("Not a release")
-    val version = tag.removePrefix("v")
-    if (!isNewerVersion(version, installed)) return null
-    return AvailableUpdate(version, APK_URL.find(json)?.groupValues?.get(1) ?: RELEASES_PAGE)
+    return AvailableUpdate(tag.removePrefix("v"), APK_URL.find(json)?.groupValues?.get(1) ?: RELEASES_PAGE)
 }
 
 /** True when never checked, a week or more ago, or the clock went backwards. */
@@ -63,9 +61,12 @@ class UpdateChecker(private val source: UpdateSource, private val settings: Sett
     /** A failed check is not counted, so the next start tries again. */
     suspend fun check(installed: String): UpdateResult {
         val result = try {
-            val json = source.latestRelease()
-            if (json == null) UpdateResult.NoRelease
-            else updateFrom(json, installed)?.let { UpdateResult.Available(it) } ?: UpdateResult.UpToDate
+            val latest = source.latestRelease()
+            when {
+                latest == null -> UpdateResult.NoRelease
+                isNewerVersion(latest.version, installed) -> UpdateResult.Available(latest)
+                else -> UpdateResult.UpToDate
+            }
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             return UpdateResult.Failed
