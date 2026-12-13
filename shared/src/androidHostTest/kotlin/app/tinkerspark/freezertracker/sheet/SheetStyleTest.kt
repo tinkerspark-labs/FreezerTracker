@@ -69,6 +69,23 @@ class SheetStyleTest {
     }
 
     @Test
+    fun whiteIsTheDefaultPaperAndTheChoiceSurvivesSaving() {
+        assertEquals(Paper.WHITE, Paper.fromSaved(null))
+        assertEquals(Paper.WHITE, Paper.fromSaved("green"))
+        for (p in Paper.entries) assertEquals(p, Paper.fromSaved(p.saved))
+    }
+
+    @Test
+    fun everythingStaysReadableOnYellowPaper() {
+        val yellow = Paper.YELLOW.color
+        for (style in all) {
+            for (text in listOf(style.nameColor, style.numberColor, style.bubbleColor, style.headingText, style.headerText, DATE_COLOR)) {
+                assertTrue("${style.name} 0x${text.toString(16)}", contrast(text, yellow) >= 4.5)
+            }
+        }
+    }
+
+    @Test
     fun allColoursAreFullyOpaque() {
         for (style in all) {
             val colours = listOf(

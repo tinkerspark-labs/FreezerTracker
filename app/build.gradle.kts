@@ -3,6 +3,10 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// Release signing: from the environment only (the Release workflow sets these), never from a file in the repository.
+// Without them the release build still runs, unsigned.
+val releaseKeystore: String? = System.getenv("FREEZERTRACKER_KEYSTORE_FILE")
+
 android {
     namespace = "app.tinkerspark.freezertracker"
     compileSdk {
@@ -15,14 +19,26 @@ android {
         applicationId = "app.tinkerspark.freezertracker"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("FREEZERTRACKER_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("FREEZERTRACKER_KEY_ALIAS")
+                keyPassword = System.getenv("FREEZERTRACKER_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             optimization {
                 enable = false
             }
@@ -40,14 +56,11 @@ android {
 dependencies {
     implementation(project(":shared"))
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
 
     // Room dependencies
     implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.room.ktx)
 
-    testImplementation(libs.junit)
+    // Not used directly, but it brings in the test runner: without it the device tests run 0 tests and still "pass".
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
 }

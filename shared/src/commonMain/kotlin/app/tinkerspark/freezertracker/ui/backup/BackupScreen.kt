@@ -1,5 +1,6 @@
 package app.tinkerspark.freezertracker.ui.backup
 
+import app.tinkerspark.freezertracker.ui.components.counted
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -97,16 +98,16 @@ fun BackupScreen(repository: ItemRepository, onBack: () -> Unit) {
 
     pendingImport?.let { freezers ->
         val dishes = freezers.sumOf { it.items.size }
+        val inFile = "${counted(freezers.size, "freezer", "freezers")} with ${counted(dishes, "dish", "dishes")}"
         AlertDialog(
             onDismissRequest = { pendingImport = null },
             title = { Text("Replace everything?") },
             text = {
                 Text(
-                    "This file has ${freezers.size} ${if (freezers.size == 1) "freezer" else "freezers"} with " +
-                        "$dishes ${if (dishes == 1) "dish" else "dishes"}. " +
-                        "The app has $currentFreezers ${if (currentFreezers == 1) "freezer" else "freezers"} with " +
-                        "$currentDishes ${if (currentDishes == 1) "dish" else "dishes"} now, and they will all be replaced. " +
-                        "This cannot be undone."
+                    "This file has $inFile. " +
+                        "The app has ${counted(currentFreezers, "freezer", "freezers")} with " +
+                        "${counted(currentDishes, "dish", "dishes")} now, and they will all be replaced. " +
+                        "Your saved PDF sheets will be removed too; you can make them again. This cannot be undone."
                 )
             },
             confirmButton = {
@@ -116,7 +117,7 @@ fun BackupScreen(repository: ItemRepository, onBack: () -> Unit) {
                         message = try {
                             repository.restore(freezers)
                             messageIsError = false
-                            "Imported ${freezers.size} ${if (freezers.size == 1) "freezer" else "freezers"} with $dishes ${if (dishes == 1) "dish" else "dishes"}."
+                            "Imported $inFile."
                         } catch (e: Exception) {
                             messageIsError = true
                             "Import failed: ${e.message}"

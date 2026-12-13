@@ -15,7 +15,8 @@ data class AppInfo(
     val versionName: String,
     val buildNumber: Long,
     val isDebugBuild: Boolean,
-    val installedAtMillis: Long,
+    /** When this version was installed, or null where the phone does not say (iOS). */
+    val installedAtMillis: Long?,
     /** What the About screen says about data, backups and the microphone; it differs between Android and iOS. */
     val privacyNote: String
 )
@@ -26,6 +27,12 @@ interface SettingsStore {
     fun putString(key: String, value: String)
 }
 
+/** Where news of a newer version comes from. Only Android has one: the App Store updates iOS apps itself. */
+interface UpdateSource {
+    /** GitHub's JSON about the latest release, or null when none is published. Throws when it cannot be read. */
+    suspend fun latestRelease(): String?
+}
+
 /** A sheet could not be written to or read from storage. */
 class SheetStorageException(message: String) : Exception(message)
 
@@ -34,8 +41,8 @@ interface SheetStore {
     /** File names of everything in the sheets folder. */
     suspend fun list(): List<String>
 
-    /** Draws [plan] as a PDF in the look of [style]. */
-    suspend fun render(plan: SheetPlan, style: SheetStyle, freezerName: String): ByteArray
+    /** Draws [plan] as a PDF in the look of [style]. [freezerName] goes in the title; a non-null [datesAsOf] ("today" as a day start) prints each dish's date frozen. */
+    suspend fun render(plan: SheetPlan, style: SheetStyle, freezerName: String, datesAsOf: Long?): ByteArray
 
     /** Saves [bytes] under [name], all or nothing. Throws [SheetStorageException] if it cannot. */
     suspend fun save(name: String, bytes: ByteArray)

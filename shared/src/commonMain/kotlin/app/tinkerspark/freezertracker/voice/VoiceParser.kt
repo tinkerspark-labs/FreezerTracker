@@ -13,7 +13,6 @@ data class ParsedEntry(
 /**
  * Turns a spoken or typed sentence into dishes, for example
  * "I have 14 butter. Chickens and three lentil soups" into Butter chicken x14 and Lentil soup x3.
- * Pure Kotlin (no Android imports) so it can be unit tested.
  *
  * Rules, in short:
  *  - a number (digits or words up to 999, "a dozen", "half a dozen", "a couple of") starts or ends a dish
@@ -186,11 +185,7 @@ object VoiceParser {
     private fun displayName(words: List<String>): String {
         val fixed = words.toMutableList()
         val last = fixed.last()
-        if (fixed.size > 1 && last.endsWith("s") && !last.endsWith("ss") && last.dropLast(1) in singularisable) {
-            fixed[fixed.lastIndex] = last.dropLast(1)
-        } else if (fixed.size == 1 && last.endsWith("s") && last.dropLast(1) in singularisable) {
-            fixed[0] = last.dropLast(1)
-        }
+        if (last.endsWith("s") && last.dropLast(1) in singularisable) fixed[fixed.lastIndex] = last.dropLast(1)
         val text = fixed.joinToString(" ")
         return text.replaceFirstChar { it.uppercase() }
     }

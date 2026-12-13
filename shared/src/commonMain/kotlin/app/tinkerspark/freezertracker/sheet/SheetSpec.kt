@@ -1,7 +1,7 @@
 package app.tinkerspark.freezertracker.sheet
 
 /**
- * Layout constants for the PDF sheet (points). Pure Kotlin, no Android imports.
+ * Layout constants for the PDF sheet (points).
  *
  * Vertical model inside a column, top to bottom:
  *   banner (bannerHeight) + bannerGap,

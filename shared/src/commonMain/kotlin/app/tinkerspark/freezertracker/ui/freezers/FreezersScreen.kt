@@ -1,13 +1,11 @@
 package app.tinkerspark.freezertracker.ui.freezers
 
+import app.tinkerspark.freezertracker.ui.components.ConfirmDeleteDialog
+import app.tinkerspark.freezertracker.ui.components.counted
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,8 +40,7 @@ fun FreezersScreen(
             SectionCard {
                 Text(freezer.name, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "${dishes.size} ${if (dishes.size == 1) "dish" else "dishes"} · " +
-                        "${dishes.sumOf { it.quantity }} ${if (dishes.sumOf { it.quantity } == 1) "portion" else "portions"}",
+                    "${counted(dishes.size, "dish", "dishes")} · ${counted(dishes.sumOf { it.quantity }, "portion", "portions")}",
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -85,25 +82,12 @@ fun FreezersScreen(
     }
     deleting?.let { target ->
         val count = allItems.count { it.freezerId == target.id }
-        AlertDialog(
-            onDismissRequest = { deleting = null },
-            title = { Text("Delete ${target.name}?") },
-            text = {
-                Text(
-                    if (count == 0) "This freezer is empty."
-                    else "Its $count ${if (count == 1) "dish" else "dishes"} will be deleted with it. This cannot be undone, so make a backup first if you are unsure."
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = { onDelete(target.id); deleting = null },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    )
-                ) { Text("Delete") }
-            },
-            dismissButton = { OutlinedButton(onClick = { deleting = null }) { Text("Keep it") } }
+        ConfirmDeleteDialog(
+            title = "Delete ${target.name}?",
+            text = if (count == 0) "This freezer is empty."
+            else "Its ${counted(count, "dish", "dishes")} will be deleted with it. This cannot be undone, so make a backup first if you are unsure.",
+            onConfirm = { onDelete(target.id); deleting = null },
+            onDismiss = { deleting = null }
         )
     }
 }

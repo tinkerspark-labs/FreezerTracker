@@ -6,7 +6,7 @@ import app.tinkerspark.freezertracker.data.ItemData
 data class PlannedRow(val entry: ParsedEntry, val existing: ItemData?)
 
 /**
- * Pure helpers (no Android imports) that match dictated dishes to the existing list and work out what to save.
+ * Matches dictated dishes to the existing list and works out what to save.
  */
 object VoicePlan {
     /** Lower-case letters and digits only, with a trailing plural "s" removed, so "Lentil soups" matches "lentil soup". */

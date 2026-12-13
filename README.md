@@ -1,6 +1,6 @@
 # FreezerTracker
 
-A simple offline Android app for tracking what is in your freezer and printing an A5 sheet of it.
+A simple Android app, working offline, for tracking what is in your freezer and printing an A5 sheet of it.
 
 ## Features
 
@@ -9,7 +9,11 @@ A simple offline Android app for tracking what is in your freezer and printing a
 - Saved sheets: each is marked "Out of date" when the list has changed, and can be updated or deleted.
 - Three themes: Farmhouse Pantry, Frost Dashboard and Chalkboard Larder.
 - Back up the list to a file and restore it later. Android's own Google backup, if you have it on, also saves the list (not the PDF sheets).
-- The app has no internet access, no tracking and no analytics.
+- No account, no tracking and no analytics. The only use of the internet is the update check: an anonymous request to this repository's releases, when you tap the button and once a week (you can switch that off).
+
+## Download
+
+The signed APK is on the [releases page](https://github.com/tinkerspark-labs/FreezerTracker/releases/latest). The app can check for newer releases itself.
 
 ## Build
 

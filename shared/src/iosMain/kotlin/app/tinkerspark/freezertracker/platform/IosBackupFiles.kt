@@ -68,7 +68,7 @@ private class IosBackupFiles : BackupFiles {
 }
 
 @Composable
-internal fun rememberIosBackupFiles(
+actual fun rememberBackupFiles(
     onExported: (error: String?) -> Unit,
     onImported: (text: String?, error: String?) -> Unit
 ): BackupFiles {

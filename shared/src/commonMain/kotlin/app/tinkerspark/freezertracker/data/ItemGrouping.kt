@@ -3,7 +3,6 @@ package app.tinkerspark.freezertracker.data
 /**
  * Groups items by category in enum order (Meals, Soups, Meat & Roasts, Desserts), items sorted by [sort]:
  * by name (case-insensitive, then id), or by date frozen with dishes that have no date last, then by name. Empty categories are left out.
- * Pure Kotlin, no Android imports.
  */
 fun groupForList(items: List<ItemData>, sort: ItemSort = ItemSort.NAME): Map<Category, List<ItemData>> =
     Category.entries

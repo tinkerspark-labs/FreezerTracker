@@ -1,5 +1,6 @@
 package app.tinkerspark.freezertracker.ui.settings
 
+import app.tinkerspark.freezertracker.ui.components.ChoiceChips
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -28,9 +29,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.tinkerspark.freezertracker.data.ItemSort
 import app.tinkerspark.freezertracker.data.OldLimit
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.FilterChip
 import app.tinkerspark.freezertracker.ui.components.AppScreen
 import app.tinkerspark.freezertracker.ui.components.AppSecondaryButton
 import app.tinkerspark.freezertracker.ui.theme.AppThemeId
@@ -93,7 +91,7 @@ private fun ThemePreview(id: AppThemeId, modifier: Modifier = Modifier) {
     }
 }
 
-/** Settings: choose one of the three themes, open Backup, or read About. The theme is applied at once and remembered. */
+/** Settings: theme, dish sorting and the "old" limit, and the way to Freezers, Backup and About. Choices apply at once and are remembered. */
 @Composable
 fun SettingsScreen(
     selected: AppThemeId,
@@ -142,17 +140,9 @@ fun SettingsScreen(
 
         Text("Dishes", style = MaterialTheme.typography.titleMedium)
         Text("Sort dishes by", style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
-            ItemSort.entries.forEach { option ->
-                FilterChip(selected = option == sort, onClick = { onSort(option) }, label = { Text(option.label) })
-            }
-        }
+        ChoiceChips(ItemSort.entries, sort, { it.label }, onSort)
         Text("Mark a dish as old after", style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
-            OldLimit.entries.forEach { option ->
-                FilterChip(selected = option == oldLimit, onClick = { onOldLimit(option) }, label = { Text(option.label) })
-            }
-        }
+        ChoiceChips(OldLimit.entries, oldLimit, { it.label }, onOldLimit)
 
         Text("Freezers", style = MaterialTheme.typography.titleMedium)
         AppSecondaryButton("Add, rename or remove", onClick = onFreezers)

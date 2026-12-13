@@ -1,5 +1,7 @@
 package app.tinkerspark.freezertracker.ui.list
 
+import app.tinkerspark.freezertracker.ui.components.counted
+import app.tinkerspark.freezertracker.ui.components.headerShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -36,7 +38,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -122,11 +123,7 @@ private fun ListHeader(
     onSettings: () -> Unit
 ) {
     val extras = LocalAppExtras.current
-    val shape = if (themeId == AppThemeId.FROST) {
-        RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
-    } else {
-        RectangleShape
-    }
+    val shape = headerShape()
     // The header colour runs under the status bar; the title sits below it.
     Surface(color = extras.headerBackground, contentColor = extras.onHeader, shape = shape) {
         Column(
@@ -139,9 +136,10 @@ private fun ListHeader(
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Freezer-Tracker", style = MaterialTheme.typography.titleLarge)
                     if (themeId != AppThemeId.FROST) {
-                        val dishText = if (dishes == 1) "dish" else "dishes"
-                        val portionText = if (portions == 1) "portion" else "portions"
-                        Text("$dishes $dishText · $portions $portionText", style = MaterialTheme.typography.labelMedium)
+                        Text(
+                            "${counted(dishes, "dish", "dishes")} · ${counted(portions, "portion", "portions")}",
+                            style = MaterialTheme.typography.labelMedium
+                        )
                     }
                 }
                 TextButton(
@@ -204,7 +202,7 @@ private fun CategorySection(
             )
             HorizontalDivider(color = extras.banner.copy(alpha = 0.6f), thickness = 2.dp)
             items.forEach { item ->
-                ItemRow(themeId, item, today, oldAfterDays, onPlus, onMinus, onItemClick, Modifier)
+                ItemRow(themeId, item, today, oldAfterDays, onPlus, onMinus, onItemClick)
                 HorizontalDivider(color = colors.outlineVariant)
             }
         }
@@ -227,7 +225,7 @@ private fun CategorySection(
                     )
                     items.forEachIndexed { index, item ->
                         if (index > 0) HorizontalDivider(color = colors.outlineVariant)
-                        ItemRow(themeId, item, today, oldAfterDays, onPlus, onMinus, onItemClick, Modifier)
+                        ItemRow(themeId, item, today, oldAfterDays, onPlus, onMinus, onItemClick)
                     }
                 }
             }
@@ -243,13 +241,12 @@ private fun ItemRow(
     oldAfterDays: Int?,
     onPlus: (ItemData) -> Unit,
     onMinus: (ItemData) -> Unit,
-    onItemClick: (ItemData) -> Unit,
-    modifier: Modifier
+    onItemClick: (ItemData) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
     val isLastOne = item.quantity == 1
     Row(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .clickable { onItemClick(item) }
             .padding(vertical = 8.dp),

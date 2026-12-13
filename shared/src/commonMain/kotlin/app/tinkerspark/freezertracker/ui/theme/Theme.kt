@@ -20,7 +20,6 @@ data class AppExtras(
     val headerBackground: Color,
     val onHeader: Color,
     val banner: Color,
-    val onBanner: Color,
     val controlRadius: Dp,
     val cardRadius: Dp
 )
@@ -28,7 +27,7 @@ data class AppExtras(
 /** Which theme is active, so screens can pick the matching layout style. */
 val LocalAppThemeId = staticCompositionLocalOf { AppThemeId.DEFAULT }
 val LocalAppExtras = staticCompositionLocalOf {
-    AppExtras(Navy, Color(0xFFF7F1E3), ForestGreen, Color.White, 8.dp, 12.dp)
+    FarmhouseExtras
 }
 
 private val FarmhouseScheme = lightColorScheme(
@@ -67,9 +66,9 @@ private val ChalkScheme = darkColorScheme(
     outline = Color(0xFF8FA095), outlineVariant = ChalkLine
 )
 
-private val FarmhouseExtras = AppExtras(Navy, Color(0xFFF7F1E3), ForestGreen, Color.White, 8.dp, 12.dp)
-private val FrostExtras = AppExtras(Navy, Color.White, Navy, Color.White, 12.dp, 16.dp)
-private val ChalkExtras = AppExtras(ChalkCard, ChalkWhite, ChalkGreen, ChalkSlate, 10.dp, 14.dp)
+private val FarmhouseExtras = AppExtras(Navy, Color(0xFFF7F1E3), ForestGreen, 8.dp, 12.dp)
+private val FrostExtras = AppExtras(Navy, Color.White, Navy, 12.dp, 16.dp)
+private val ChalkExtras = AppExtras(ChalkCard, ChalkWhite, ChalkGreen, 10.dp, 14.dp)
 
 /** The Material colour scheme of [id]; also used by the Settings previews. */
 fun schemeFor(id: AppThemeId) = when (id) {

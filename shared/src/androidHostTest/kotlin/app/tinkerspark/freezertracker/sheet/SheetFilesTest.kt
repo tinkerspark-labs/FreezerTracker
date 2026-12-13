@@ -97,6 +97,23 @@ class SheetFilesTest {
     }
 
     @Test
+    fun fileNameRemembersPrintedDates() {
+        val info = SheetFileInfo(1795324600123L, 1, "0123abcd", freezerId = 2L, showDates = true)
+        assertEquals("freezer-sheet-f2-1795324600123-1p-0123abcd-d.pdf", SheetFileName.build(info))
+        assertEquals(info, SheetFileName.parse(SheetFileName.build(info)))
+        assertEquals(false, SheetFileName.parse("freezer-sheet-f2-1795324600123-1p-0123abcd.pdf")?.showDates)
+    }
+
+    @Test
+    fun datesOnlyMatterToTheFingerprintWhenPrinted() {
+        val dated = base.map { it.copy(frozenAt = 86_400_000L) }
+        val redated = base.map { it.copy(frozenAt = 2 * 86_400_000L) }
+        assertEquals(sheetFingerprint(dated), sheetFingerprint(redated))
+        assertNotEquals(sheetFingerprint(dated, showDates = true), sheetFingerprint(redated, showDates = true))
+        assertNotEquals(sheetFingerprint(base, showDates = true), sheetFingerprint(dated, showDates = true))
+    }
+
+    @Test
     fun parseRejectsNamesThatAreNotOurs() {
         assertNull(SheetFileName.parse("freezer-sheet.pdf"))
         assertNull(SheetFileName.parse("freezer-sheet-1795324600123.pdf"))

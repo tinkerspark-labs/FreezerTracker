@@ -2,7 +2,7 @@ package app.tinkerspark.freezertracker.data
 
 
 /**
- * Pure data model used throughout the app. No Android imports.
+ * The dish as the UI, sheet and backup see it (no Room types).
  */
 data class ItemData(
     val id: Long = 0,
@@ -12,6 +12,6 @@ data class ItemData(
     val updatedAt: Long,
     /** Which freezer the dish is in. */
     val freezerId: Long = DEFAULT_FREEZER_ID,
-    /** When it went into the freezer (milliseconds since 1970), or null when not known. */
+    /** The date it went into the freezer, as the start of that day in UTC (see [FrozenDates]), or null when not known. */
     val frozenAt: Long? = null
 )

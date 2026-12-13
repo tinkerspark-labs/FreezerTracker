@@ -1,6 +1,6 @@
 package app.tinkerspark.freezertracker.ui.about
 
-/** One release's notes. Pure Kotlin (no Android imports) so it can be unit tested. */
+/** One release's notes. */
 data class ReleaseNotes(val version: String, val title: String, val items: List<String>)
 
 /**
@@ -8,6 +8,16 @@ data class ReleaseNotes(val version: String, val title: String, val items: List<
  * in app/build.gradle.kts.
  */
 val RELEASE_NOTES: List<ReleaseNotes> = listOf(
+    ReleaseNotes(
+        version = "1.2",
+        title = "Updates and yellow paper",
+        items = listOf(
+            "Android: the app can tell you when a newer version is out, and link to the download. Check from this screen, or let it check once a week. This is its only use of the internet.",
+            "Print the date each dish was frozen on the sheet (a switch on the Sheet screen).",
+            "Choose white or yellow paper on the Sheet screen to preview the sheet on it.",
+            "Importing a backup now says that saved PDF sheets will be removed."
+        )
+    ),
     ReleaseNotes(
         version = "1.1",
         title = "Several freezers and dates frozen",

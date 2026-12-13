@@ -2,6 +2,7 @@ package app.tinkerspark.freezertracker.sheet
 
 import app.tinkerspark.freezertracker.data.Category
 import app.tinkerspark.freezertracker.data.ItemData
+import app.tinkerspark.freezertracker.data.groupForList
 import kotlin.math.ceil
 
 /** A category banner rectangle. `continued` is true when the category started on an earlier page. */
@@ -36,7 +37,7 @@ data class SheetPlan(val pages: List<SheetPage>, val omitted: List<ItemData>) {
 }
 
 /**
- * Pure function that places the whole sheet. No Android imports.
+ * Pure function that places the whole sheet.
  *
  * Rules:
  *  - quantity 0 items are left off; a category with no items gets no banner
@@ -52,7 +53,8 @@ object SheetPlacement {
     private val rightCategories = listOf(Category.SOUPS, Category.MEAT_ROASTS)
 
     fun plan(items: List<ItemData>, spec: SheetSpec = SheetSpec()): SheetPlan {
-        val visible = items.filter { it.quantity > 0 }
+        // Grouped and sorted by name, the same way as the list.
+        val visible = groupForList(items.filter { it.quantity > 0 })
         val omitted = mutableListOf<ItemData>()
         val rightX = spec.margin + spec.columnWidth + spec.gutter
         val left = planColumn(leftCategories, spec.margin, visible, spec, omitted)
@@ -72,7 +74,7 @@ object SheetPlacement {
     private fun planColumn(
         categories: List<Category>,
         columnX: Float,
-        visible: List<ItemData>,
+        visible: Map<Category, List<ItemData>>,
         spec: SheetSpec,
         omitted: MutableList<ItemData>
     ): List<SheetPage> {
@@ -84,9 +86,7 @@ object SheetPlacement {
         val emptyPageRoom = spec.contentBottom - spec.contentTop
 
         for (category in categories) {
-            val inCategory = visible
-                .filter { it.category == category }
-                .sortedWith(compareBy({ it.name.lowercase() }, { it.id }))
+            val inCategory = visible[category].orEmpty()
             var bannerOnThisPage = false
             var categoryHasItems = false
             for (item in inCategory) {

@@ -20,15 +20,15 @@ import platform.Speech.SFSpeechRecognizer
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
 
+/** SFSpeechRecognizerAuthorizationStatus.authorized (0 not determined, 1 denied, 2 restricted, 3 authorized). */
+private const val AUTHORIZED = 3L
+
 /**
  * Speech to text with Apple's speech recogniser. It asks for the speech and microphone permissions the first
  * time, listens until the button is tapped again, and hands over the whole phrase once. It listens on the phone
  * itself when the language supports that, and says so; otherwise iOS uses Apple's speech service, and the note says that.
  * Not run yet: the macOS build only proves it compiles.
  */
-/** SFSpeechRecognizerAuthorizationStatus.authorized (0 not determined, 1 denied, 2 restricted, 3 authorized). */
-private const val AUTHORIZED = 3L
-
 private class IosSpeechInput : SpeechInput {
     var onText: (String) -> Unit = {}
     private var isListening by mutableStateOf(false)
@@ -134,7 +134,7 @@ private class IosSpeechInput : SpeechInput {
 }
 
 @Composable
-internal fun rememberIosSpeechInput(onText: (String) -> Unit): SpeechInput {
+actual fun rememberSpeechInput(onText: (String) -> Unit): SpeechInput {
     val input = remember { IosSpeechInput() }
     input.onText = onText
     return input

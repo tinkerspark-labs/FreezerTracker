@@ -6,7 +6,7 @@ private val MONTHS = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Au
 /**
  * Date frozen, as plain dates. A date is kept as the start of that day in UTC (milliseconds since 1970), whatever
  * the phone's time zone is, so the same date never shifts a day when the phone changes zone. "Today" is the phone's
- * local date, turned into that form with [dayStart]. Pure Kotlin, no platform imports.
+ * local date, turned into that form with [dayStart].
  */
 object FrozenDates {
     /** The local date at [millis] (given the zone's [offsetMillis] from UTC) as the start of that day in UTC. */

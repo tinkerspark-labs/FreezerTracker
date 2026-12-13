@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.sp
 // "tnum" gives every digit the same width, so counts line up and do not jump when they change.
 private const val TABULAR = "tnum"
 
-// Serif headings (Brief), system sans for body text. Both are built into Android, so no font files are needed.
+// Serif headings, system sans for body text. Both are built into Android, so no font files are needed.
 val Typography = Typography(
     headlineSmall = TextStyle(
         fontFamily = FontFamily.Serif,

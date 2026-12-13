@@ -2,8 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Microphone: only for the optional offline dictation on the Dictate screen. No network permission. -->
+    <!-- Microphone: only for the optional offline dictation on the Dictate screen. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Internet: only to ask GitHub whether a newer version has been released (AndroidUpdateSource). -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="true"

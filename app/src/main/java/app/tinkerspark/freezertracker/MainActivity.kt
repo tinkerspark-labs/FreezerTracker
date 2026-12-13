@@ -9,10 +9,13 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.tinkerspark.freezertracker.platform.AndroidSettingsStore
 import app.tinkerspark.freezertracker.platform.AndroidSheetStore
+import app.tinkerspark.freezertracker.platform.AndroidUpdateSource
 import app.tinkerspark.freezertracker.ui.edit.EditItemViewModel
 import app.tinkerspark.freezertracker.ui.list.ItemListViewModel
 import app.tinkerspark.freezertracker.ui.sheet.SheetViewModel
 import app.tinkerspark.freezertracker.ui.voice.VoiceViewModel
+import app.tinkerspark.freezertracker.update.UpdateChecker
+import app.tinkerspark.freezertracker.update.UpdateViewModel
 
 private const val PREFS_NAME = "settings"
 
@@ -40,6 +43,11 @@ class MainActivity : ComponentActivity() {
             viewModelFactory { initializer { VoiceViewModel(appContainer.repository) } }
         }
         val settings = AndroidSettingsStore(getSharedPreferences(PREFS_NAME, MODE_PRIVATE))
+        val updateViewModel: UpdateViewModel by viewModels {
+            viewModelFactory {
+                initializer { UpdateViewModel(UpdateChecker(AndroidUpdateSource(), settings) { System.currentTimeMillis() }) }
+            }
+        }
 
         setContent {
             FreezerTrackerApp(
@@ -48,7 +56,8 @@ class MainActivity : ComponentActivity() {
                 editViewModel = editViewModel,
                 sheetViewModel = sheetViewModel,
                 voiceViewModel = voiceViewModel,
-                settings = settings
+                settings = settings,
+                updates = updateViewModel
             )
         }
     }

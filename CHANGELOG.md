@@ -2,6 +2,14 @@
 
 What changed in each release, newest first.
 
+## 1.2.0 (13 December 2026)
+**New**
+- **Update check (Android):** the app can say when a newer version is out and link to the download, from the About screen or once a week (which you can switch off). It is the app's only use of the internet, and nothing about your list is sent.
+- **Date on the sheet:** optionally print the date each dish was frozen.
+- **Paper:** choose white or yellow paper on the Sheet screen to preview the sheet.
+- **Import:** the warning now says saved PDF sheets will be removed.
+- **Signed download:** releases carry an APK. An earlier copy installed from source is signed differently: export a backup, uninstall it, install this one, then import.
+
 ## 1.1.0 (10 December 2026)
 **New**
 - **Several freezers:** switch with the chips under the header, and add, rename or delete freezers in Settings > Freezers. Your existing dishes move into one freezer called "Freezer".

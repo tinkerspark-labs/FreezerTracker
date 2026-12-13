@@ -8,8 +8,8 @@ import platform.Foundation.NSDateFormatter
 import platform.Foundation.dateWithTimeIntervalSince1970
 
 /*
- * iOS versions of the platform pieces. Sheet drawing, storage, thumbnails and share are real (IosStores.kt,
- * sheet/IosSheetRenderer.kt, step 6); speech is real too (IosSpeechInput.kt, step 7); the backup picker is real too (IosBackupFiles.kt, step 8).
+ * iOS versions of the platform pieces. Sheet drawing is in sheet/IosSheetRenderer.kt, storage and share in
+ * IosStores.kt, speech in IosSpeechInput.kt and the backup picker in IosBackupFiles.kt.
  */
 
 actual fun formatDateTime(millis: Long): String {
@@ -25,25 +25,13 @@ actual fun rememberAppInfo(): AppInfo = remember {
         versionName = bundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: "unknown",
         buildNumber = (bundle.objectForInfoDictionaryKey("CFBundleVersion") as? String)?.toLongOrNull() ?: 1L,
         isDebugBuild = false,
-        installedAtMillis = 0L,
+        installedAtMillis = null,
         privacyNote = "This app has no account, no internet access and no tracking. If iCloud Backup is turned on, " +
             "iOS may also save your list and your PDF sheets in your iCloud device backup and restore them on a new phone. " +
             "Dictate uses the microphone only when you tap it. It listens on the phone, offline, when your language allows; " +
             "otherwise iOS sends your voice to Apple's speech service."
     )
 }
-
-@Composable
-actual fun rememberSheetOpener(): SheetOpener = rememberIosSheetOpener()
-
-@Composable
-actual fun rememberBackupFiles(
-    onExported: (error: String?) -> Unit,
-    onImported: (text: String?, error: String?) -> Unit
-): BackupFiles = rememberIosBackupFiles(onExported, onImported)
-
-@Composable
-actual fun rememberSpeechInput(onText: (String) -> Unit): SpeechInput = rememberIosSpeechInput(onText)
 
 @Composable
 actual fun PlatformBackHandler(enabled: Boolean, onBack: () -> Unit) {

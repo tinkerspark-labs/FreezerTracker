@@ -99,5 +99,9 @@ class BackupJsonTest {
         failsWith("""[{"id":1,"name":"A","category":"PIZZA","quantity":1,"updatedAt":0}]""", "Unknown category")
         failsWith("""{"version":2,"freezers":[],"extra":1}""", "Unexpected key")
         failsWith("hello", "Expected a list or an object")
+        // An empty object is not an empty list: there is nothing to restore from it.
+        failsWith("{}", "")
+        failsWith("[{}]", "")
+        failsWith("""[{"id":1,"name":"A","category":"MEALS","quantity":1,"updatedAt":0},]""", "")
     }
 }

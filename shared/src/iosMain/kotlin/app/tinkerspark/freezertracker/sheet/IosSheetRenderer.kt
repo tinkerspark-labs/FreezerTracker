@@ -27,7 +27,7 @@ import app.tinkerspark.freezertracker.platform.toByteArray
  */
 @OptIn(ExperimentalForeignApi::class)
 internal object IosSheetRenderer {
-    private enum class Align { LEFT, CENTER }
+    private enum class Align { LEFT, CENTER, RIGHT }
 
     private fun color(argb: Long): UIColor = UIColor.colorWithRed(
         red = ((argb shr 16) and 0xFF) / 255.0,
@@ -51,7 +51,11 @@ internal object IosSheetRenderer {
 
     /** Draws [text] with its top edge at [top]. */
     private fun drawTop(text: String, x: Double, top: Double, font: UIFont, color: UIColor, align: Align) {
-        val left = if (align == Align.CENTER) x - width(text, font) / 2 else x
+        val left = when (align) {
+            Align.CENTER -> x - width(text, font) / 2
+            Align.RIGHT -> x - width(text, font)
+            Align.LEFT -> x
+        }
         (text as NSString).drawAtPoint(CGPointMake(left, top), withAttributes = attributes(font, color))
     }
 
@@ -69,8 +73,8 @@ internal object IosSheetRenderer {
         if (dashed) {
             memScoped {
                 val pattern = allocArray<DoubleVar>(2)
-                pattern[0] = 5.0
-                pattern[1] = 3.0
+                pattern[0] = DASH_ON.toDouble()
+                pattern[1] = DASH_OFF.toDouble()
                 path.setLineDash(pattern, 2L, 0.0)
             }
         }
@@ -85,16 +89,16 @@ internal object IosSheetRenderer {
         return "$cut…"
     }
 
-    fun render(plan: SheetPlan, spec: SheetSpec, style: SheetStyle, freezerName: String = ""): ByteArray {
+    fun render(plan: SheetPlan, spec: SheetSpec, style: SheetStyle, freezerName: String = "", datesAsOf: Long? = null): ByteArray {
         val pageBounds = CGRectMake(0.0, 0.0, spec.pageWidth.toDouble(), spec.pageHeight.toDouble())
         val renderer = UIGraphicsPDFRenderer(bounds = pageBounds)
 
         val titleFont = font(style.titleFont, style.titleSize, bold = true)
         val headingFont = font(style.headingFont, style.headingSize, bold = true)
         val nameFont = font(style.nameFont, style.nameSize, bold = false)
-        val numberFont = font(SheetFont.SANS, 7f, bold = false)
+        val numberFont = font(SheetFont.SANS, BUBBLE_NUMBER_SIZE, bold = false)
+        val dateFont = font(style.nameFont, style.dateSize, bold = false)
         val headingAlign = if (style.centerHeadings) Align.CENTER else Align.LEFT
-        val dashedHeadings = style.headingLook == HeadingLook.DASHED_RULE
         val pageCount = plan.pages.size
 
         val data = renderer.PDFDataWithActions { context ->
@@ -112,25 +116,32 @@ internal object IosSheetRenderer {
                     title, (spec.pageWidth / 2).toDouble(), ((headerTop + headerBottom) / 2).toDouble() - titleFont.lineHeight / 2,
                     titleFont, color(style.headerText), Align.CENTER
                 )
-                line(headerLeft, headerBottom, headerRight, headerBottom, 1.5, color(style.headerRule), dashed = false)
+                line(headerLeft, headerBottom, headerRight, headerBottom, TITLE_RULE_WIDTH.toDouble(), color(style.headerRule), dashed = false)
 
                 // Category headings.
                 for (banner in sheetPage.banners) {
-                    val label = banner.category.displayName + if (banner.continued) " (cont.)" else ""
                     val centerY = (banner.y + banner.height / 2).toDouble()
-                    val textX = if (style.centerHeadings) (banner.x + banner.width / 2).toDouble()
-                    else (banner.x + if (style.headingBar) 8f else 3f).toDouble()
+                    val textX = style.headingTextX(banner).toDouble()
                     style.headingFill?.let { fillRect(banner.x, banner.y, banner.width, banner.height, color(it)) }
-                    if (style.headingBar) fillRect(banner.x, banner.y, 3f, banner.height, color(style.headingColor))
+                    if (style.headingBar) fillRect(banner.x, banner.y, HEADING_BAR_WIDTH, banner.height, color(style.headingColor))
                     val ruleY = banner.y + banner.height - 1f
-                    line(banner.x, ruleY, banner.x + banner.width, ruleY, if (dashedHeadings) 1.2 else 1.0, color(style.headingColor), dashedHeadings)
-                    drawTop(label, textX, centerY - headingFont.lineHeight / 2 - 1.0, headingFont, color(style.headingText), headingAlign)
+                    line(banner.x, ruleY, banner.x + banner.width, ruleY, style.headingRuleWidth.toDouble(), color(style.headingColor), style.dashedHeadings)
+                    drawTop(banner.label, textX, centerY - headingFont.lineHeight / 2 - 1.0, headingFont, color(style.headingText), headingAlign)
                 }
 
                 // Items: name (one line, clipped to the column) then bubbles.
                 for (placed in sheetPage.items) {
+                    val dateText = placed.dateText(datesAsOf)
+                    val dateRoom = if (dateText == null) 0f else width(dateText, dateFont).toFloat() + DATE_GAP
+                    if (dateText != null) {
+                        drawTop(
+                            dateText,
+                            (placed.nameX + spec.columnWidth).toDouble(), placed.nameBaselineY.toDouble() - dateFont.ascender,
+                            dateFont, color(DATE_COLOR), Align.RIGHT
+                        )
+                    }
                     drawTop(
-                        fitToColumn(placed.item.name, nameFont, spec.columnWidth),
+                        fitToColumn(placed.item.name, nameFont, spec.columnWidth - dateRoom),
                         placed.nameX.toDouble(), placed.nameBaselineY.toDouble() - nameFont.ascender,
                         nameFont, color(style.nameColor), Align.LEFT
                     )

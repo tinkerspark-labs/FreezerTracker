@@ -1,13 +1,13 @@
 package app.tinkerspark.freezertracker.ui.edit
 
+import app.tinkerspark.freezertracker.ui.components.ConfirmDeleteDialog
+import app.tinkerspark.freezertracker.ui.components.AppDangerButton
 import app.tinkerspark.freezertracker.util.currentTimeMillis
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
@@ -152,16 +152,7 @@ fun EditItemScreen(
         )
 
         if (!isNew) {
-            OutlinedButton(
-                onClick = { showDeleteConfirm = true },
-                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.error),
-                colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
-                    contentColor = MaterialTheme.colorScheme.error
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-            ) { Text("Delete item") }
+            AppDangerButton("Delete item", onClick = { showDeleteConfirm = true })
         }
     }
 
@@ -181,25 +172,14 @@ fun EditItemScreen(
     }
 
     if (showDeleteConfirm) {
-        AlertDialog(
-            onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Delete this item?") },
-            text = { Text("\"${item.name}\" will be removed from your list.") },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        onDelete(itemState.value)
-                        showDeleteConfirm = false
-                    },
-                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    )
-                ) { Text("Delete") }
+        ConfirmDeleteDialog(
+            title = "Delete this item?",
+            text = "\"${item.name}\" will be removed from your list.",
+            onConfirm = {
+                onDelete(itemState.value)
+                showDeleteConfirm = false
             },
-            dismissButton = {
-                OutlinedButton(onClick = { showDeleteConfirm = false }) { Text("Keep it") }
-            }
+            onDismiss = { showDeleteConfirm = false }
         )
     }
 }

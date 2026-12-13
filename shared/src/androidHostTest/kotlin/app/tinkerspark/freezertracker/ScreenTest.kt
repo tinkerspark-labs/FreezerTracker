@@ -19,6 +19,12 @@ class ScreenTest {
     }
 
     @Test
+    fun backGoesToSettingsFromItsScreensAndToTheListOtherwise() {
+        for (screen in listOf(Screen.About, Screen.Backup, Screen.Freezers)) assertEquals(Screen.Settings, screen.parent)
+        for (screen in listOf(Screen.Settings, Screen.Sheet, Screen.Voice, Screen.Edit(3L))) assertEquals(Screen.List, screen.parent)
+    }
+
+    @Test
     fun garbageFallsBackToList() {
         assertEquals(Screen.List, screenFromSavedString("edit:abc"))
         assertEquals(Screen.List, screenFromSavedString(""))

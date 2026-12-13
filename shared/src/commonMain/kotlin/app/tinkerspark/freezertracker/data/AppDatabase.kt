@@ -7,9 +7,9 @@ import androidx.room.RoomDatabaseConstructor
 import androidx.room.TypeConverters
 
 /**
- * The Room database for the app. Holds the ItemEntity table and provides the DAO.
+ * The Room database for the app. Holds the freezers and their dishes.
  */
-@Database(entities = [FreezerEntity::class, ItemEntity::class], version = 2, exportSchema = false)
+@Database(entities = [FreezerEntity::class, ItemEntity::class], version = 2, exportSchema = true)
 @TypeConverters(Converters::class)
 @ConstructedBy(AppDatabaseConstructor::class)
 abstract class AppDatabase : RoomDatabase() {

@@ -28,7 +28,7 @@ object PdfSheetRenderer {
         isAntiAlias = true
     }
 
-    fun render(plan: SheetPlan, spec: SheetSpec = SheetSpec(), style: SheetStyle = SheetStyle.Farmhouse, freezerName: String = ""): ByteArray {
+    fun render(plan: SheetPlan, spec: SheetSpec = SheetSpec(), style: SheetStyle = SheetStyle.Farmhouse, freezerName: String = "", datesAsOf: Long? = null): ByteArray {
         val document = PdfDocument()
 
         val headerTextPaint = text(style.headerText, style.titleSize, typeface(style.titleFont, bold = true), Paint.Align.CENTER)
@@ -36,25 +36,26 @@ object PdfSheetRenderer {
         val headingFillPaint = style.headingFill?.let { fill(it) }
         val barPaint = fill(style.headingColor)
         val headerRulePaint = Paint().apply {
-            this.style = Paint.Style.STROKE; strokeWidth = 1.5f; color = style.headerRule.toInt(); isAntiAlias = true
+            this.style = Paint.Style.STROKE; strokeWidth = TITLE_RULE_WIDTH; color = style.headerRule.toInt(); isAntiAlias = true
         }
         val headingAlign = if (style.centerHeadings) Paint.Align.CENTER else Paint.Align.LEFT
         val headingTextPaint = text(style.headingText, style.headingSize, typeface(style.headingFont, bold = true), headingAlign)
         val headingRulePaint = Paint().apply {
             this.style = Paint.Style.STROKE
-            strokeWidth = if (style.headingLook == HeadingLook.DASHED_RULE) 1.2f else 1f
+            strokeWidth = style.headingRuleWidth
             color = style.headingColor.toInt()
             isAntiAlias = true
-            if (style.headingLook == HeadingLook.DASHED_RULE) pathEffect = DashPathEffect(floatArrayOf(5f, 3f), 0f)
+            if (style.dashedHeadings) pathEffect = DashPathEffect(floatArrayOf(DASH_ON, DASH_OFF), 0f)
         }
         val namePaint = text(style.nameColor, style.nameSize, typeface(style.nameFont, bold = false), Paint.Align.LEFT)
+        val datePaint = text(DATE_COLOR, style.dateSize, typeface(style.nameFont, bold = false), Paint.Align.RIGHT)
         val bubblePaint = Paint().apply {
             this.style = Paint.Style.STROKE
             strokeWidth = style.bubbleStroke
             color = style.bubbleColor.toInt()
             isAntiAlias = true
         }
-        val bubbleNumberPaint = text(style.numberColor, 7f, typeface(SheetFont.SANS, bold = false), Paint.Align.CENTER)
+        val bubbleNumberPaint = text(style.numberColor, BUBBLE_NUMBER_SIZE, typeface(SheetFont.SANS, bold = false), Paint.Align.CENTER)
 
         val pageCount = plan.pages.size
         for ((index, sheetPage) in plan.pages.withIndex()) {
@@ -82,20 +83,22 @@ object PdfSheetRenderer {
 
             // Category headings.
             for (banner in sheetPage.banners) {
-                val label = banner.category.displayName + if (banner.continued) " (cont.)" else ""
                 val centerY = banner.y + banner.height / 2
-                val textX = if (style.centerHeadings) banner.x + banner.width / 2 else banner.x + if (style.headingBar) 8f else 3f
+                val textX = style.headingTextX(banner)
                 if (headingFillPaint != null) canvas.drawRect(banner.x, banner.y, banner.x + banner.width, banner.y + banner.height, headingFillPaint)
-                if (style.headingBar) canvas.drawRect(banner.x, banner.y, banner.x + 3f, banner.y + banner.height, barPaint)
+                if (style.headingBar) canvas.drawRect(banner.x, banner.y, banner.x + HEADING_BAR_WIDTH, banner.y + banner.height, barPaint)
                 val ruleY = banner.y + banner.height - 1f
                 canvas.drawLine(banner.x, ruleY, banner.x + banner.width, ruleY, headingRulePaint)
-                canvas.drawText(label, textX, centerY - (headingTextPaint.ascent() + headingTextPaint.descent()) / 2 - 1f, headingTextPaint)
+                canvas.drawText(banner.label, textX, centerY - (headingTextPaint.ascent() + headingTextPaint.descent()) / 2 - 1f, headingTextPaint)
             }
 
             // Items: name (clipped to the column, one line) then bubbles.
             for (placed in sheetPage.items) {
+                val dateText = placed.dateText(datesAsOf)
+                val dateRoom = if (dateText == null) 0f else datePaint.measureText(dateText) + DATE_GAP
+                if (dateText != null) canvas.drawText(dateText, placed.nameX + spec.columnWidth, placed.nameBaselineY, datePaint)
                 canvas.drawText(
-                    fitToColumn(placed.item.name, namePaint, spec.columnWidth),
+                    fitToColumn(placed.item.name, namePaint, spec.columnWidth - dateRoom),
                     placed.nameX,
                     placed.nameBaselineY,
                     namePaint

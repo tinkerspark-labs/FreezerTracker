@@ -80,8 +80,8 @@ class IosSheetStore : SheetStore {
             ?.filterIsInstance<String>() ?: emptyList()
     }
 
-    override suspend fun render(plan: SheetPlan, style: SheetStyle, freezerName: String): ByteArray = withContext(Dispatchers.Default) {
-        IosSheetRenderer.render(plan, SheetSpec(), style, freezerName)
+    override suspend fun render(plan: SheetPlan, style: SheetStyle, freezerName: String, datesAsOf: Long?): ByteArray = withContext(Dispatchers.Default) {
+        IosSheetRenderer.render(plan, SheetSpec(), style, freezerName, datesAsOf)
     }
 
     override suspend fun save(name: String, bytes: ByteArray) = withContext(Dispatchers.Default) {
@@ -138,4 +138,4 @@ private class IosSheetOpener : SheetOpener {
 }
 
 @Composable
-internal fun rememberIosSheetOpener(): SheetOpener = remember { IosSheetOpener() }
+actual fun rememberSheetOpener(): SheetOpener = remember { IosSheetOpener() }

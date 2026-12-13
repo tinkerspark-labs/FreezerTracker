@@ -29,11 +29,11 @@ kotlin {
     }
 
     sourceSets {
-        // Plain Kotlin only: no Android or Java imports, so this code can run on iOS too.
         androidMain.dependencies {
             implementation(libs.androidx.core.ktx)
             implementation(libs.androidx.activity.compose)
         }
+        // commonMain is plain Kotlin only: no Android or Java imports, so it can run on iOS too.
         commonMain.dependencies {
             // api: the app needs the Room types too (it builds the Android database).
             api(libs.androidx.room.runtime)
@@ -51,6 +51,11 @@ kotlin {
             implementation(libs.junit)
         }
     }
+}
+
+// Room writes each database version's layout here; commit these files, later migrations are checked against them.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 dependencies {

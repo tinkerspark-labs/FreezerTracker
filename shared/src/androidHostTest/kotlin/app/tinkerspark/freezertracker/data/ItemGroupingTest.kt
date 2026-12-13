@@ -9,7 +9,7 @@ class ItemGroupingTest {
         ItemData(id = id, name = name, category = category, quantity = q, updatedAt = 0L)
 
     @Test
-    fun categoriesAreInBriefOrder() {
+    fun categoriesAreInTheirFixedOrder() {
         val result = groupForList(
             listOf(
                 item(1, "Cake", Category.DESSERTS),

@@ -44,7 +44,9 @@ actual fun rememberAppInfo(): AppInfo {
             buildNumber = PackageInfoCompat.getLongVersionCode(info),
             isDebugBuild = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0,
             installedAtMillis = info.lastUpdateTime,
-            privacyNote = "This app has no account, no internet access and no tracking. If your phone has Google backup turned on, " +
+            privacyNote = "This app has no account and no tracking. It uses the internet only to ask GitHub whether a newer version " +
+                "has been released, when you tap Check for updates and once a week when you open the app (you can switch the weekly " +
+                "check off above). Nothing about your list is sent. If your phone has Google backup turned on, " +
                 "Android may also save your list (not the PDF sheets) to your Google account and restore it on a new phone. " +
                 "Dictate uses the microphone only when you tap it. It listens on the phone, offline, when it can; " +
                 "otherwise Android's own speech service opens, which may send your voice to Google."
@@ -75,8 +77,8 @@ class AndroidSheetStore(private val appContext: Context) : SheetStore {
         dir().listFiles().orEmpty().map { it.name }
     }
 
-    override suspend fun render(plan: SheetPlan, style: SheetStyle, freezerName: String): ByteArray = withContext(Dispatchers.Default) {
-        PdfSheetRenderer.render(plan, style = style, freezerName = freezerName)
+    override suspend fun render(plan: SheetPlan, style: SheetStyle, freezerName: String, datesAsOf: Long?): ByteArray = withContext(Dispatchers.Default) {
+        PdfSheetRenderer.render(plan, style = style, freezerName = freezerName, datesAsOf = datesAsOf)
     }
 
     override suspend fun save(name: String, bytes: ByteArray) = withContext(Dispatchers.IO) {

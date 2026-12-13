@@ -1,8 +1,7 @@
 package app.tinkerspark.freezertracker.ui.theme
 
 /**
- * The selectable app themes. Pure Kotlin (no Android imports) so the saved-id logic can be unit tested.
- * `saved` is the text stored in the settings file.
+ * The selectable app themes. `saved` is the text stored in the settings file.
  */
 enum class AppThemeId(val saved: String, val label: String, val blurb: String) {
     FARMHOUSE(

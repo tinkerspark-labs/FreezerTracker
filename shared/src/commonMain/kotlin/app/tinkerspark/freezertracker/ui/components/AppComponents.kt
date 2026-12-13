@@ -2,6 +2,12 @@ package app.tinkerspark.freezertracker.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,13 +57,8 @@ fun AppScreen(
     onBack: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val themeId = LocalAppThemeId.current
     val extras = LocalAppExtras.current
-    val shape = if (themeId == AppThemeId.FROST) {
-        RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
-    } else {
-        RectangleShape
-    }
+    val shape = headerShape()
     Column(modifier = Modifier.fillMaxSize()) {
         // The header colour runs under the status bar; the title sits below it.
         Surface(color = extras.headerBackground, contentColor = extras.onHeader, shape = shape) {
@@ -98,6 +99,55 @@ fun AppScreen(
             content = content
         )
     }
+}
+
+/** The bottom of the header band: rounded in Frost, square otherwise. */
+@Composable
+fun headerShape(): Shape =
+    if (LocalAppThemeId.current == AppThemeId.FROST) RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp) else RectangleShape
+
+/** "1 dish", "2 dishes": a number with the right form of the word. */
+fun counted(count: Int, one: String, many: String): String = "$count ${if (count == 1) one else many}"
+
+/** One row of choices that scrolls sideways; [trailing] adds anything after them. */
+@Composable
+fun <T> ChoiceChips(
+    options: List<T>,
+    selected: T?,
+    label: (T) -> String,
+    onSelect: (T) -> Unit,
+    contentPadding: PaddingValues = PaddingValues(),
+    trailing: @Composable RowScope.() -> Unit = {}
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(contentPadding),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        for (option in options) {
+            FilterChip(selected = option == selected, onClick = { onSelect(option) }, label = { Text(label(option)) })
+        }
+        trailing()
+    }
+}
+
+/** Asks before something is deleted: a red Delete and a "Keep it". */
+@Composable
+fun ConfirmDeleteDialog(title: String, text: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { Text(text) },
+        confirmButton = {
+            Button(
+                onClick = onConfirm,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError
+                )
+            ) { Text("Delete") }
+        },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Keep it") } }
+    )
 }
 
 /** A grouped block of content whose shape follows the active theme. */

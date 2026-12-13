@@ -121,92 +121,61 @@ private class JsonParser(private val text: String) {
         expect('{')
         var version: Int? = null
         var freezers: List<FreezerWithItems>? = null
-        while (true) {
-            skipWhitespace()
+        readEach('}') {
             when (val key = parseString()) {
                 "version" -> { expect(':'); version = parseInt() }
                 "freezers" -> { expect(':'); freezers = parseFreezers() }
                 else -> throw IllegalArgumentException("Unexpected key '$key' at position $pos")
             }
-            skipWhitespace()
-            val next = peek()
-            if (next == ',') { pos++; continue }
-            if (next == '}') { pos++; break }
-            throw IllegalArgumentException("Expected ',' or '}' at position $pos")
         }
         if (version == null) throw IllegalArgumentException("The file has no version number")
         if (version > BackupJson.VERSION) throw IllegalArgumentException("This backup was made by a newer version of the app")
         if (version != BackupJson.VERSION) throw IllegalArgumentException("Unknown backup version $version")
-        if (freezers == null || freezers.isEmpty()) throw IllegalArgumentException("The file has no freezers")
-        return freezers
+        return freezers?.takeIf { it.isNotEmpty() } ?: throw IllegalArgumentException("The file has no freezers")
     }
 
-    private fun parseFreezers(): List<FreezerWithItems> {
-        skipWhitespace()
-        expect('[')
-        val freezers = mutableListOf<FreezerWithItems>()
-        skipWhitespace()
-        if (peek() == ']') { pos++; return freezers }
+    /** Reads entries separated by commas up to and including [close]. The opening bracket is already read. */
+    private fun readEach(close: Char, entry: () -> Unit) {
         while (true) {
-            freezers.add(parseFreezer())
+            entry()
             skipWhitespace()
-            val next = peek()
-            if (next == ',') { pos++; continue }
-            if (next == ']') { pos++; break }
-            throw IllegalArgumentException("Expected ',' or ']' at position $pos")
+            when (peek()) {
+                ',' -> pos++
+                close -> { pos++; return }
+                else -> throw IllegalArgumentException("Expected ',' or '$close' at position $pos")
+            }
         }
-        return freezers
     }
+
+    /** A `[...]` list, which may be empty. */
+    private fun <T> parseList(entry: () -> T): List<T> {
+        expect('[')
+        val list = mutableListOf<T>()
+        skipWhitespace()
+        if (peek() == ']') pos++ else readEach(']') { list.add(entry()) }
+        return list
+    }
+
+    private fun parseFreezers(): List<FreezerWithItems> = parseList(::parseFreezer)
 
     private fun parseFreezer(): FreezerWithItems {
         skipWhitespace()
         expect('{')
         var name: String? = null
         var items: List<ItemData>? = null
-        while (true) {
-            skipWhitespace()
+        readEach('}') {
             when (val key = parseString()) {
                 "name" -> { expect(':'); name = parseString() }
                 "items" -> { expect(':'); items = parseArray() }
                 else -> throw IllegalArgumentException("Unexpected key '$key' at position $pos")
             }
-            skipWhitespace()
-            val next = peek()
-            if (next == ',') { pos++; continue }
-            if (next == '}') { pos++; break }
-            throw IllegalArgumentException("Expected ',' or '}' at position $pos")
         }
-        if (name == null || items == null) throw IllegalArgumentException("Missing field(s) in a freezer at position $pos")
-        val clean = FreezerNames.clean(name)
+        val clean = FreezerNames.clean(name ?: throw IllegalArgumentException("Missing field(s) in a freezer at position $pos"))
         if (clean.isEmpty()) throw IllegalArgumentException("A freezer in the file has no name")
-        return FreezerWithItems(clean, items)
+        return FreezerWithItems(clean, items ?: throw IllegalArgumentException("Missing field(s) in a freezer at position $pos"))
     }
 
-    private fun parseArray(): List<ItemData> {
-        skipWhitespace()
-        expect('[')
-        val items = mutableListOf<ItemData>()
-        skipWhitespace()
-        if (peek() == ']') {
-            pos++
-            return items // empty array
-        }
-        while (true) {
-            items.add(parseObject())
-            skipWhitespace()
-            val next = peek()
-            if (next == ',') {
-                pos++
-                continue
-            } else if (next == ']') {
-                pos++
-                break
-            } else {
-                throw IllegalArgumentException("Expected ',' or ']' at position $pos")
-            }
-        }
-        return items
-    }
+    private fun parseArray(): List<ItemData> = parseList(::parseObject)
 
     private fun parseObject(): ItemData {
         skipWhitespace()
@@ -217,10 +186,8 @@ private class JsonParser(private val text: String) {
         var quantity: Int? = null
         var updatedAt: Long? = null
         var frozenAt: Long? = null
-        while (true) {
-            skipWhitespace()
+        readEach('}') {
             val key = parseString()
-            skipWhitespace()
             expect(':')
             when (key) {
                 "id" -> id = parseLong()
@@ -237,17 +204,6 @@ private class JsonParser(private val text: String) {
                 "updatedAt" -> updatedAt = parseLong()
                 "frozenAt" -> frozenAt = parseNullableLong()
                 else -> throw IllegalArgumentException("Unexpected key '$key' at position $pos")
-            }
-            skipWhitespace()
-            val next = peek()
-            if (next == ',') {
-                pos++
-                continue
-            } else if (next == '}') {
-                pos++
-                break
-            } else {
-                throw IllegalArgumentException("Expected ',' or '}' after object field at position $pos")
             }
         }
         // All fields must be present.

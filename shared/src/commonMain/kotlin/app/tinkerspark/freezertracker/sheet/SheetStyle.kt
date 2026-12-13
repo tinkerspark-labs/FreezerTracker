@@ -15,10 +15,10 @@ enum class HeadingLook {
 }
 
 /**
- * How a sheet looks: colours, fonts and the look of the headings. Pure data, no Android imports, so the
+ * How a sheet looks: colours, fonts and the look of the headings. Pure data, so the
  * Android and iOS renderers draw the same sheet. Colours are 0xAARRGGBB.
  *
- * The sheet is always printed on white paper at home, so every style is made to use little ink: dark text,
+ * The sheet is printed at home on white or yellow paper (see [Paper]), so every style is made to use little ink: dark text,
  * strong contrast that stays readable in greyscale, thin rules, and at most a very pale tint behind titles and
  * headings (never a solid or dark fill), so inkjets do not streak and lasers do not waste toner. The layout (where things go) never changes; only the drawing does.
  */

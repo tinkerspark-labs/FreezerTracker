@@ -27,7 +27,10 @@ import app.tinkerspark.freezertracker.util.todayDayStart
 import app.tinkerspark.freezertracker.data.ItemRepository
 import app.tinkerspark.freezertracker.platform.PlatformBackHandler
 import app.tinkerspark.freezertracker.platform.SettingsStore
+import app.tinkerspark.freezertracker.platform.rememberAppInfo
+import app.tinkerspark.freezertracker.sheet.Paper
 import app.tinkerspark.freezertracker.ui.about.AboutScreen
+import app.tinkerspark.freezertracker.ui.about.UpdateDialog
 import app.tinkerspark.freezertracker.ui.backup.BackupScreen
 import app.tinkerspark.freezertracker.ui.edit.EditItemScreen
 import app.tinkerspark.freezertracker.ui.edit.EditItemViewModel
@@ -41,17 +44,35 @@ import app.tinkerspark.freezertracker.ui.theme.AppThemeId
 import app.tinkerspark.freezertracker.ui.theme.FreezerTrackerTheme
 import app.tinkerspark.freezertracker.ui.voice.VoiceScreen
 import app.tinkerspark.freezertracker.ui.voice.VoiceViewModel
+import app.tinkerspark.freezertracker.update.UpdateViewModel
 
 private const val PREF_THEME = "theme"
 private const val PREF_FREEZER = "freezer"
 private const val PREF_SORT = "sort"
 private const val PREF_OLD_LIMIT = "oldLimit"
+private const val PREF_PAPER = "paper"
 
 /** Keeps the current [Screen] across rotation and process recreation. */
 private val ScreenSaver = Saver<Screen, String>(
     save = { it.toSavedString() },
     restore = { screenFromSavedString(it) }
 )
+
+/** A setting held as Compose state and written to the store whenever it changes. */
+private class Saved<T>(
+    private val settings: SettingsStore,
+    private val key: String,
+    read: (String?) -> T,
+    private val write: (T) -> String
+) {
+    private var state by mutableStateOf(read(settings.getString(key)))
+    var value: T
+        get() = state
+        set(new) {
+            state = new
+            settings.putString(key, write(new))
+        }
+}
 
 /**
  * The whole app: the chosen theme and the screen switcher. Android and iOS both call this; the phone-specific
@@ -64,15 +85,17 @@ fun FreezerTrackerApp(
     editViewModel: EditItemViewModel,
     sheetViewModel: SheetViewModel,
     voiceViewModel: VoiceViewModel,
-    settings: SettingsStore
+    settings: SettingsStore,
+    /** Null where the app does not check for updates (iOS). */
+    updates: UpdateViewModel? = null
 ) {
-    // The chosen theme is remembered in the settings store; Farmhouse Pantry is the default.
-    var themeId by remember { mutableStateOf(AppThemeId.fromSaved(settings.getString(PREF_THEME))) }
+    val theme = remember { Saved(settings, PREF_THEME, AppThemeId::fromSaved) { it.saved } }
+    val sort = remember { Saved(settings, PREF_SORT, ItemSort::fromSaved) { it.saved } }
+    val oldLimit = remember { Saved(settings, PREF_OLD_LIMIT, OldLimit::fromSaved) { it.saved } }
+    val paper = remember { Saved(settings, PREF_PAPER, Paper::fromSaved) { it.saved } }
 
-    var sort by remember { mutableStateOf(ItemSort.fromSaved(settings.getString(PREF_SORT))) }
-    var oldLimit by remember { mutableStateOf(OldLimit.fromSaved(settings.getString(PREF_OLD_LIMIT))) }
-    remember { listViewModel.setSort(sort) }
-
+    // Both are done while composing, not in an effect, so the list never shows the wrong order or freezer first.
+    remember { listViewModel.setSort(sort.value) }
     // Open the freezer that was open last time, and remember each change.
     remember { listViewModel.restore(settings.getString(PREF_FREEZER)?.toLongOrNull()) }
     val freezers by listViewModel.freezers.collectAsState()
@@ -81,15 +104,18 @@ fun FreezerTrackerApp(
         currentFreezer?.let { settings.putString(PREF_FREEZER, it.id.toString()) }
     }
 
-    FreezerTrackerTheme(themeId = themeId) {
+    FreezerTrackerTheme(themeId = theme.value) {
+        if (updates != null) {
+            val installed = rememberAppInfo().versionName
+            LaunchedEffect(Unit) { updates.onOpen(installed) }
+            UpdateDialog(updates, installed)
+        }
         var currentScreen by rememberSaveable(stateSaver = ScreenSaver) {
             mutableStateOf<Screen>(Screen.List)
         }
-        // System Back returns to the list from every other screen, except About and Backup,
-        // which return to Settings (where they are opened from).
-        PlatformBackHandler(enabled = currentScreen !is Screen.List) {
-            currentScreen = if (currentScreen is Screen.About || currentScreen is Screen.Backup || currentScreen is Screen.Freezers) Screen.Settings else Screen.List
-        }
+        // System Back and each header arrow go to the screen's parent.
+        val goBack = { currentScreen = currentScreen.parent }
+        PlatformBackHandler(enabled = currentScreen !is Screen.List, onBack = goBack)
 
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
             // Keep every screen clear of the gesture bar and the sides. Each screen's header draws
@@ -113,7 +139,7 @@ fun FreezerTrackerApp(
                             onAddFreezer = { listViewModel.addFreezer(it) },
                             groupedItems = groupedItems,
                             today = remember { todayDayStart() },
-                            oldAfterDays = oldLimit.days,
+                            oldAfterDays = oldLimit.value.days,
                             onPlus = { listViewModel.plus(it) },
                             onMinus = { listViewModel.minus(it) },
                             onItemClick = { item -> currentScreen = Screen.Edit(item.id) },
@@ -144,7 +170,7 @@ fun FreezerTrackerApp(
                                     editViewModel.delete(item)
                                     currentScreen = Screen.List
                                 },
-                                onCancel = { currentScreen = Screen.List }
+                                onCancel = goBack
                             )
                         }
                     }
@@ -153,44 +179,39 @@ fun FreezerTrackerApp(
                         VoiceScreen(
                             items = groupedItems.values.flatten(),
                             onAdd = { voiceViewModel.add(it, currentFreezer?.id ?: DEFAULT_FREEZER_ID) },
-                            onBack = { currentScreen = Screen.List }
+                            onBack = goBack
                         )
                     }
                     is Screen.Sheet -> {
                         SheetScreen(
                             viewModel = sheetViewModel,
                             openFreezerId = currentFreezer?.id,
-                            onBack = { currentScreen = Screen.List }
+                            paper = paper.value,
+                            onPaper = { paper.value = it },
+                            onBack = goBack
                         )
                     }
                     is Screen.Backup -> {
                         BackupScreen(
                             repository = repository,
-                            onBack = { currentScreen = Screen.Settings }
+                            onBack = goBack
                         )
                     }
                     is Screen.Settings -> {
                         SettingsScreen(
-                            selected = themeId,
-                            onSelect = { chosen ->
-                                themeId = chosen
-                                settings.putString(PREF_THEME, chosen.saved)
+                            selected = theme.value,
+                            onSelect = { theme.value = it },
+                            sort = sort.value,
+                            onSort = {
+                                sort.value = it
+                                listViewModel.setSort(it)
                             },
-                            sort = sort,
-                            onSort = { chosen ->
-                                sort = chosen
-                                listViewModel.setSort(chosen)
-                                settings.putString(PREF_SORT, chosen.saved)
-                            },
-                            oldLimit = oldLimit,
-                            onOldLimit = { chosen ->
-                                oldLimit = chosen
-                                settings.putString(PREF_OLD_LIMIT, chosen.saved)
-                            },
+                            oldLimit = oldLimit.value,
+                            onOldLimit = { oldLimit.value = it },
                             onFreezers = { currentScreen = Screen.Freezers },
                             onBackup = { currentScreen = Screen.Backup },
                             onAbout = { currentScreen = Screen.About },
-                            onBack = { currentScreen = Screen.List }
+                            onBack = goBack
                         )
                     }
                     is Screen.Freezers -> {
@@ -201,7 +222,7 @@ fun FreezerTrackerApp(
                             onAdd = { listViewModel.addFreezer(it) },
                             onRename = { id, name -> listViewModel.renameFreezer(id, name) },
                             onDelete = { listViewModel.deleteFreezer(it) },
-                            onBack = { currentScreen = Screen.Settings }
+                            onBack = goBack
                         )
                     }
                     is Screen.About -> {
@@ -209,7 +230,8 @@ fun FreezerTrackerApp(
                         AboutScreen(
                             dishes = allItems.size,
                             portions = allItems.sumOf { it.quantity },
-                            onBack = { currentScreen = Screen.Settings }
+                            updates = updates,
+                            onBack = goBack
                         )
                     }
                 }
