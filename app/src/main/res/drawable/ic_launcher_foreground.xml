@@ -4,45 +4,39 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Stacked Tubs: three freezer tubs in the brand colours. All artwork stays inside the
-         66dp safe zone (x 21..87, y 21..87) that Android never crops. -->
-
-    <!-- Bottom tub: navy -->
-    <path
-        android:fillColor="#1F4E79"
-        android:pathData="M32,67H76a3,3 0 0 1 3,3V79a3,3 0 0 1 -3,3H32a3,3 0 0 1 -3,-3V70a3,3 0 0 1 3,-3z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:strokeColor="#333333"
-        android:strokeWidth="0.8"
-        android:pathData="M28.5,62H79.5a2.5,2.5 0 0 1 2.5,2.5a2.5,2.5 0 0 1 -2.5,2.5H28.5a2.5,2.5 0 0 1 -2.5,-2.5a2.5,2.5 0 0 1 2.5,-2.5z" />
-    <path
-        android:fillColor="#99FFFFFF"
-        android:pathData="M40,72h28v4h-28z" />
-
-    <!-- Middle tub: forest green -->
-    <path
-        android:fillColor="#2F6B3F"
-        android:pathData="M32,47H76a3,3 0 0 1 3,3V59a3,3 0 0 1 -3,3H32a3,3 0 0 1 -3,-3V50a3,3 0 0 1 3,-3z" />
+    <!-- The freezer list: a sheet with a snowflake and three rows. Keep it inside the 66dp safe circle. -->
+    <!-- Shrunk about the middle so it sits well clear of a round mask. -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.8"
+        android:scaleY="0.8">
     <path
         android:fillColor="#FFFFFF"
-        android:strokeColor="#333333"
-        android:strokeWidth="0.8"
-        android:pathData="M28.5,42H79.5a2.5,2.5 0 0 1 2.5,2.5a2.5,2.5 0 0 1 -2.5,2.5H28.5a2.5,2.5 0 0 1 -2.5,-2.5a2.5,2.5 0 0 1 2.5,-2.5z" />
+        android:pathData="M39,29H69a4,4 0 0 1 4,4V75a4,4 0 0 1 -4,4H39a4,4 0 0 1 -4,-4V33a4,4 0 0 1 4,-4z" />
     <path
-        android:fillColor="#99FFFFFF"
-        android:pathData="M40,52h28v4h-28z" />
-
-    <!-- Top tub: rust -->
+        android:strokeColor="#1F4E79"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M54,39L54.00,32.00M54.00,34.80L52.42,33.22M54.00,34.80L55.58,33.22M54,39L60.06,35.50M57.64,36.90L58.22,34.74M57.64,36.90L59.80,37.48M54,39L60.06,42.50M57.64,41.10L59.80,40.52M57.64,41.10L58.22,43.26M54,39L54.00,46.00M54.00,43.20L55.58,44.78M54.00,43.20L52.42,44.78M54,39L47.94,42.50M50.36,41.10L49.78,43.26M50.36,41.10L48.20,40.52M54,39L47.94,35.50M50.36,36.90L48.20,37.48M50.36,36.90L49.78,34.74" />
     <path
-        android:fillColor="#B35C44"
-        android:pathData="M32,27H76a3,3 0 0 1 3,3V39a3,3 0 0 1 -3,3H32a3,3 0 0 1 -3,-3V30a3,3 0 0 1 3,-3z" />
+        android:fillColor="#C9684C"
+        android:pathData="M39.7,52a2.8,2.8 0 1 0 5.6,0a2.8,2.8 0 1 0 -5.6,0z" />
     <path
-        android:fillColor="#FFFFFF"
-        android:strokeColor="#333333"
-        android:strokeWidth="0.8"
-        android:pathData="M28.5,22H79.5a2.5,2.5 0 0 1 2.5,2.5a2.5,2.5 0 0 1 -2.5,2.5H28.5a2.5,2.5 0 0 1 -2.5,-2.5a2.5,2.5 0 0 1 2.5,-2.5z" />
+        android:fillColor="#33475B"
+        android:pathData="M50,50H68a2,2 0 0 1 2,2V52a2,2 0 0 1 -2,2H50a2,2 0 0 1 -2,-2V52a2,2 0 0 1 2,-2z" />
     <path
-        android:fillColor="#99FFFFFF"
-        android:pathData="M40,32h28v4h-28z" />
+        android:fillColor="#3D8B55"
+        android:pathData="M39.7,61a2.8,2.8 0 1 0 5.6,0a2.8,2.8 0 1 0 -5.6,0z" />
+    <path
+        android:fillColor="#33475B"
+        android:pathData="M50,59H63a2,2 0 0 1 2,2V61a2,2 0 0 1 -2,2H50a2,2 0 0 1 -2,-2V61a2,2 0 0 1 2,-2z" />
+    <path
+        android:fillColor="#E0A53A"
+        android:pathData="M39.7,70a2.8,2.8 0 1 0 5.6,0a2.8,2.8 0 1 0 -5.6,0z" />
+    <path
+        android:fillColor="#33475B"
+        android:pathData="M50,68H66a2,2 0 0 1 2,2V70a2,2 0 0 1 -2,2H50a2,2 0 0 1 -2,-2V70a2,2 0 0 1 2,-2z" />
+    </group>
 </vector>

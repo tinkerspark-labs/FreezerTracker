@@ -2,6 +2,9 @@
 
 What changed in each release, newest first.
 
+## 1.2.2 (14 December 2026)
+- **Icon:** a new app icon, a freezer list with a snowflake.
+
 ## 1.2.1 (13 December 2026)
 - **Name:** the app is now shown as Freezer Tracker, without the hyphen.
 - **Build:** a store build (`-Pstore`) leaves out the update check and the internet permission.

@@ -4,30 +4,42 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Single-colour Stacked Tubs for Android's themed icons (the system tints it).
-         Lids are separated from the tubs by a 1 unit gap so the three tubs still read. -->
-
-    <!-- Bottom tub -->
+    <!-- The same list in one colour, for Android's themed icons: the sheet is an outline so the rows show. -->
+    <!-- Shrunk about the middle so it sits well clear of a round mask. -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.8"
+        android:scaleY="0.8">
+    <path
+        android:strokeColor="#000000"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M39,29H69a4,4 0 0 1 4,4V75a4,4 0 0 1 -4,4H39a4,4 0 0 1 -4,-4V33a4,4 0 0 1 4,-4z" />
+    <path
+        android:strokeColor="#000000"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M54,39L54.00,32.00M54.00,34.80L52.42,33.22M54.00,34.80L55.58,33.22M54,39L60.06,35.50M57.64,36.90L58.22,34.74M57.64,36.90L59.80,37.48M54,39L60.06,42.50M57.64,41.10L59.80,40.52M57.64,41.10L58.22,43.26M54,39L54.00,46.00M54.00,43.20L55.58,44.78M54.00,43.20L52.42,44.78M54,39L47.94,42.50M50.36,41.10L49.78,43.26M50.36,41.10L48.20,40.52M54,39L47.94,35.50M50.36,36.90L48.20,37.48M50.36,36.90L49.78,34.74" />
     <path
         android:fillColor="#000000"
-        android:pathData="M32,67H76a3,3 0 0 1 3,3V79a3,3 0 0 1 -3,3H32a3,3 0 0 1 -3,-3V70a3,3 0 0 1 3,-3z" />
+        android:pathData="M39.7,52a2.8,2.8 0 1 0 5.6,0a2.8,2.8 0 1 0 -5.6,0z" />
     <path
         android:fillColor="#000000"
-        android:pathData="M28,62H80a2,2 0 0 1 2,2a2,2 0 0 1 -2,2H28a2,2 0 0 1 -2,-2a2,2 0 0 1 2,-2z" />
-
-    <!-- Middle tub -->
+        android:pathData="M50,50H68a2,2 0 0 1 2,2V52a2,2 0 0 1 -2,2H50a2,2 0 0 1 -2,-2V52a2,2 0 0 1 2,-2z" />
     <path
         android:fillColor="#000000"
-        android:pathData="M32,47H76a3,3 0 0 1 3,3V59a3,3 0 0 1 -3,3H32a3,3 0 0 1 -3,-3V50a3,3 0 0 1 3,-3z" />
+        android:pathData="M39.7,61a2.8,2.8 0 1 0 5.6,0a2.8,2.8 0 1 0 -5.6,0z" />
     <path
         android:fillColor="#000000"
-        android:pathData="M28,42H80a2,2 0 0 1 2,2a2,2 0 0 1 -2,2H28a2,2 0 0 1 -2,-2a2,2 0 0 1 2,-2z" />
-
-    <!-- Top tub -->
+        android:pathData="M50,59H63a2,2 0 0 1 2,2V61a2,2 0 0 1 -2,2H50a2,2 0 0 1 -2,-2V61a2,2 0 0 1 2,-2z" />
     <path
         android:fillColor="#000000"
-        android:pathData="M32,27H76a3,3 0 0 1 3,3V39a3,3 0 0 1 -3,3H32a3,3 0 0 1 -3,-3V30a3,3 0 0 1 3,-3z" />
+        android:pathData="M39.7,70a2.8,2.8 0 1 0 5.6,0a2.8,2.8 0 1 0 -5.6,0z" />
     <path
         android:fillColor="#000000"
-        android:pathData="M28,22H80a2,2 0 0 1 2,2a2,2 0 0 1 -2,2H28a2,2 0 0 1 -2,-2a2,2 0 0 1 2,-2z" />
+        android:pathData="M50,68H66a2,2 0 0 1 2,2V70a2,2 0 0 1 -2,2H50a2,2 0 0 1 -2,-2V70a2,2 0 0 1 2,-2z" />
+    </group>
 </vector>
