@@ -9,6 +9,11 @@ data class ReleaseNotes(val version: String, val title: String, val items: List<
  */
 val RELEASE_NOTES: List<ReleaseNotes> = listOf(
     ReleaseNotes(
+        version = "1.2.3",
+        title = "A bolder icon",
+        items = listOf("A new app icon, a thermometer on violet, that is easier to spot among your apps.")
+    ),
+    ReleaseNotes(
         version = "1.2.2",
         title = "A new icon",
         items = listOf("A new app icon: your freezer list with a snowflake.")

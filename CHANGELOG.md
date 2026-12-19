@@ -2,6 +2,9 @@
 
 What changed in each release, newest first.
 
+## 1.2.3 (20 December 2026)
+- **Icon:** a bolder app icon, a thermometer reading cold on violet, easier to find among other apps.
+
 ## 1.2.2 (14 December 2026)
 - **Icon:** a new app icon, a freezer list with a snowflake.
 

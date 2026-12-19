@@ -1,45 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- The same list in one colour, for Android's themed icons: the sheet is an outline so the rows show. -->
-    <!-- Shrunk about the middle so it sits well clear of a round mask. -->
-    <group
-        android:pivotX="54"
-        android:pivotY="54"
-        android:scaleX="0.8"
-        android:scaleY="0.8">
+    <!-- The same thermometer in one colour, for Android's themed icons: the tube is an outline so the mercury shows. -->
     <path
         android:strokeColor="#000000"
-        android:strokeWidth="2.5"
+        android:strokeWidth="3"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M39,29H69a4,4 0 0 1 4,4V75a4,4 0 0 1 -4,4H39a4,4 0 0 1 -4,-4V33a4,4 0 0 1 4,-4z" />
+        android:pathData="M46,30a8,8 0 0 1 16,0V61.3A15,15 0 1 1 46,61.3z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M54,44H54a3,3 0 0 1 3,3V71a3,3 0 0 1 -3,3H54a3,3 0 0 1 -3,-3V47a3,3 0 0 1 3,-3z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M45,74a9,9 0 1 0 18,0a9,9 0 1 0 -18,0z" />
     <path
         android:strokeColor="#000000"
-        android:strokeWidth="1.8"
+        android:strokeWidth="3.4"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M54,39L54.00,32.00M54.00,34.80L52.42,33.22M54.00,34.80L55.58,33.22M54,39L60.06,35.50M57.64,36.90L58.22,34.74M57.64,36.90L59.80,37.48M54,39L60.06,42.50M57.64,41.10L59.80,40.52M57.64,41.10L58.22,43.26M54,39L54.00,46.00M54.00,43.20L55.58,44.78M54.00,43.20L52.42,44.78M54,39L47.94,42.50M50.36,41.10L49.78,43.26M50.36,41.10L48.20,40.52M54,39L47.94,35.50M50.36,36.90L48.20,37.48M50.36,36.90L49.78,34.74" />
+        android:pathData="M67,31H76M67,41H76M67,51H76" />
     <path
-        android:fillColor="#000000"
-        android:pathData="M39.7,52a2.8,2.8 0 1 0 5.6,0a2.8,2.8 0 1 0 -5.6,0z" />
-    <path
-        android:fillColor="#000000"
-        android:pathData="M50,50H68a2,2 0 0 1 2,2V52a2,2 0 0 1 -2,2H50a2,2 0 0 1 -2,-2V52a2,2 0 0 1 2,-2z" />
-    <path
-        android:fillColor="#000000"
-        android:pathData="M39.7,61a2.8,2.8 0 1 0 5.6,0a2.8,2.8 0 1 0 -5.6,0z" />
-    <path
-        android:fillColor="#000000"
-        android:pathData="M50,59H63a2,2 0 0 1 2,2V61a2,2 0 0 1 -2,2H50a2,2 0 0 1 -2,-2V61a2,2 0 0 1 2,-2z" />
-    <path
-        android:fillColor="#000000"
-        android:pathData="M39.7,70a2.8,2.8 0 1 0 5.6,0a2.8,2.8 0 1 0 -5.6,0z" />
-    <path
-        android:fillColor="#000000"
-        android:pathData="M50,68H66a2,2 0 0 1 2,2V70a2,2 0 0 1 -2,2H50a2,2 0 0 1 -2,-2V70a2,2 0 0 1 2,-2z" />
-    </group>
+        android:strokeColor="#000000"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M33,47L33.00,38.00M33.00,41.60L30.84,39.44M33.00,41.60L35.16,39.44M33,47L40.79,42.50M37.68,44.30L38.47,41.34M37.68,44.30L40.63,45.09M33,47L40.79,51.50M37.68,49.70L40.63,48.91M37.68,49.70L38.47,52.66M33,47L33.00,56.00M33.00,52.40L35.16,54.56M33.00,52.40L30.84,54.56M33,47L25.21,51.50M28.32,49.70L27.53,52.66M28.32,49.70L25.37,48.91M33,47L25.21,42.50M28.32,44.30L25.37,45.09M28.32,44.30L27.53,41.34" />
 </vector>
