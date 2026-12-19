@@ -56,10 +56,40 @@ class ItemListViewModel(private val repository: ItemRepository) : ViewModel() {
 
     fun select(id: Long) {
         chosenId.value = id
+        _selection.value = null
+    }
+
+    private val _selection = MutableStateFlow<Set<Long>?>(null)
+
+    /** Ids ticked for deleting, or null when the list is not in select mode. */
+    val selection: StateFlow<Set<Long>?> = _selection
+
+    fun startSelecting(first: ItemData? = null) {
+        _selection.value = setOfNotNull(first?.id)
+    }
+
+    fun toggleSelected(item: ItemData) {
+        val now = _selection.value ?: return
+        _selection.value = if (item.id in now) now - item.id else now + item.id
+    }
+
+    fun selectAll() {
+        _selection.value = items.value.values.flatten().map { it.id }.toSet()
+    }
+
+    fun stopSelecting() {
+        _selection.value = null
+    }
+
+    fun deleteSelected() {
+        val ids = _selection.value.orEmpty()
+        _selection.value = null
+        viewModelScope.launch { repository.deleteMany(ids) }
     }
 
     /** Add a freezer and open it. [name] is cleaned here; the screen has already checked it with [FreezerNames.problem]. */
     fun addFreezer(name: String) {
+        _selection.value = null
         viewModelScope.launch { chosenId.value = repository.addFreezer(FreezerNames.clean(name)) }
     }
 

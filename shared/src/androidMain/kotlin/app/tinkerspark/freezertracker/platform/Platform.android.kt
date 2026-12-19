@@ -47,6 +47,13 @@ private fun internetNote(context: Context): String = if (canCheckForUpdates(cont
     "It has no internet access. "
 }
 
+private fun dictationNote(context: Context): String = if (canCheckForUpdates(context)) {
+    "On the Dictate screen you can instead switch on OpenAI dictation with your own key: then the app records while you speak and " +
+        "sends the recording, and the words it heard, to OpenAI. Your key stays on this phone and is not backed up."
+} else {
+    "This app has no microphone permission and never records."
+}
+
 @Composable
 actual fun rememberAppInfo(): AppInfo {
     val context = LocalContext.current
@@ -59,8 +66,8 @@ actual fun rememberAppInfo(): AppInfo {
             installedAtMillis = info.lastUpdateTime,
             privacyNote = "This app has no account and no tracking. " + internetNote(context) + "If your phone has Google backup turned on, " +
                 "Android may also save your list (not the PDF sheets) to your Google account and restore it on a new phone. " +
-                "Dictate uses the microphone only when you tap it. It listens on the phone, offline, when it can; " +
-                "otherwise Android's own speech service opens, which may send your voice to Google."
+                "Dictate opens Android's own speech service when you tap the microphone, and that service may send your voice to Google. " +
+                dictationNote(context)
         )
     }
 }

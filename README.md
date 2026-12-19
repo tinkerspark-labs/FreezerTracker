@@ -9,7 +9,7 @@ A simple Android app, working offline, for tracking what is in your freezer and 
 - Saved sheets: each is marked "Out of date" when the list has changed, and can be updated or deleted.
 - Three themes: Farmhouse Pantry, Frost Dashboard and Chalkboard Larder.
 - Back up the list to a file and restore it later. Android's own Google backup, if you have it on, also saves the list (not the PDF sheets).
-- No account, no tracking and no analytics. The only use of the internet is the update check: an anonymous request to this repository's releases, when you tap the button and once a week (you can switch that off).
+- No account, no tracking and no analytics. The internet is used for the update check (an anonymous request to this repository's releases, when you tap the button and once a week, which you can switch off) and, only if you switch it on, for optional OpenAI dictation with your own key, which sends your recording to OpenAI. Dictation otherwise uses Android's own speech service, which may send your voice to Google.
 
 ## Download
 

@@ -77,9 +77,18 @@ interface BackupFiles {
 interface SpeechInput {
     val listening: Boolean
 
+    /** The optional OpenAI mode with the owner's own key, or null where there is none (iOS, store builds). */
+    val openAi: OpenAiSetup? get() = null
+
     /** Which engine was used, or what went wrong. */
     val note: String?
     fun start()
+}
+
+/** The owner's choice to dictate through OpenAI with their own key. Both values are kept on this phone only. */
+interface OpenAiSetup {
+    var enabled: Boolean
+    var key: String
 }
 
 /** A date and time for people to read, for example "7 Dec 2026, 10:16 PM". */

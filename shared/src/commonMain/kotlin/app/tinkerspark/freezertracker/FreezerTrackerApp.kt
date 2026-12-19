@@ -132,6 +132,7 @@ fun FreezerTrackerApp(
                 when (val screen = currentScreen) {
                     is Screen.List -> {
                         val groupedItems by listViewModel.items.collectAsState()
+                        val selection by listViewModel.selection.collectAsState()
                         ItemListScreen(
                             freezers = freezers,
                             currentFreezerId = currentFreezer?.id,
@@ -142,6 +143,12 @@ fun FreezerTrackerApp(
                             oldAfterDays = oldLimit.value.days,
                             onPlus = { listViewModel.plus(it) },
                             onMinus = { listViewModel.minus(it) },
+                            selection = selection,
+                            onStartSelecting = { listViewModel.startSelecting(it) },
+                            onToggleSelected = { listViewModel.toggleSelected(it) },
+                            onSelectAll = { listViewModel.selectAll() },
+                            onStopSelecting = { listViewModel.stopSelecting() },
+                            onDeleteSelected = { listViewModel.deleteSelected() },
                             onItemClick = { item -> currentScreen = Screen.Edit(item.id) },
                             onAdd = { currentScreen = Screen.Edit(null) },
                             onGenerateSheet = { currentScreen = Screen.Sheet },

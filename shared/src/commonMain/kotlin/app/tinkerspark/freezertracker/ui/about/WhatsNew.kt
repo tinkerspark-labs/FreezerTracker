@@ -9,6 +9,15 @@ data class ReleaseNotes(val version: String, val title: String, val items: List<
  */
 val RELEASE_NOTES: List<ReleaseNotes> = listOf(
     ReleaseNotes(
+        version = "1.2.4",
+        title = "Select and delete, better dictation",
+        items = listOf(
+            "Tap Select on the list (or long-press a dish) to tick several dishes and delete them together.",
+            "Android: dictation now uses Android's own speech dialog, which hears words more accurately.",
+            "Android: optional OpenAI dictation with your own key, switched on from the Dictate screen. It sends your recording to OpenAI."
+        )
+    ),
+    ReleaseNotes(
         version = "1.2.3",
         title = "A bolder icon",
         items = listOf("A new app icon, a thermometer on violet, that is easier to spot among your apps.")

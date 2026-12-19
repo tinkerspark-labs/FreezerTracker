@@ -28,6 +28,10 @@ abstract class ItemDao {
     @Delete
     abstract suspend fun delete(item: ItemEntity)
 
+    /** Delete several items at once (one statement, so all go or none). */
+    @Query("DELETE FROM items WHERE id IN (:ids)")
+    abstract suspend fun deleteByIds(ids: List<Long>)
+
     /** Get a single item by its id. */
     @Query("SELECT * FROM items WHERE id = :id")
     abstract suspend fun getById(id: Long): ItemEntity?

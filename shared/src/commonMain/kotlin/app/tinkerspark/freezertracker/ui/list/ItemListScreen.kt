@@ -5,6 +5,8 @@ import app.tinkerspark.freezertracker.ui.components.headerShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
@@ -35,6 +38,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -48,6 +55,8 @@ import app.tinkerspark.freezertracker.data.Category
 import app.tinkerspark.freezertracker.data.FreezerData
 import app.tinkerspark.freezertracker.data.FrozenDates
 import app.tinkerspark.freezertracker.data.ItemData
+import app.tinkerspark.freezertracker.platform.PlatformBackHandler
+import app.tinkerspark.freezertracker.ui.components.ConfirmDeleteDialog
 import app.tinkerspark.freezertracker.ui.freezers.FreezerChips
 import app.tinkerspark.freezertracker.ui.components.MinusIcon
 import app.tinkerspark.freezertracker.ui.components.PlusIcon
@@ -66,6 +75,9 @@ private const val STOCK_BAR_FULL = 20f
  *
  * Each dish shows its quantity as a circled number, like the countdown numbers on the printed sheet.
  * The circle is filled when only one portion is left.
+ *
+ * Select mode (long-press a dish, or tap Select): [selection] holds the ticked ids, null when it is off. Tapping a
+ * dish ticks it, the steppers give way to tick boxes, and the bottom bar deletes the ticked dishes after asking.
  */
 @Composable
 fun ItemListScreen(
@@ -78,6 +90,12 @@ fun ItemListScreen(
     oldAfterDays: Int?,
     onPlus: (ItemData) -> Unit,
     onMinus: (ItemData) -> Unit,
+    selection: Set<Long>?,
+    onStartSelecting: (ItemData?) -> Unit,
+    onToggleSelected: (ItemData) -> Unit,
+    onSelectAll: () -> Unit,
+    onStopSelecting: () -> Unit,
+    onDeleteSelected: () -> Unit,
     onItemClick: (ItemData) -> Unit,
     onAdd: () -> Unit,
     onGenerateSheet: () -> Unit,
@@ -89,8 +107,11 @@ fun ItemListScreen(
     val portions = allItems.sumOf { it.quantity }
     val lastOnes = allItems.count { it.quantity == 1 }
 
+    var confirming by remember { mutableStateOf(false) }
+    PlatformBackHandler(enabled = selection != null, onBack = onStopSelecting)
+
     Column(modifier = Modifier.fillMaxSize()) {
-        ListHeader(themeId, allItems.size, portions, lastOnes, onSettings)
+        ListHeader(themeId, allItems.size, portions, lastOnes, selecting = selection != null, onSelect = { onStartSelecting(null) }, onSettings = onSettings)
         FreezerChips(freezers, currentFreezerId, onSelectFreezer, onAddFreezer)
         Column(
             modifier = Modifier
@@ -107,10 +128,19 @@ fun ItemListScreen(
                 )
             }
             groupedItems.forEach { (category, items) ->
-                CategorySection(themeId, category, items, today, oldAfterDays, onPlus, onMinus, onItemClick)
+                CategorySection(themeId, category, items, today, oldAfterDays, onPlus, onMinus, selection, onToggleSelected, onStartSelecting, onItemClick)
             }
         }
-        BottomActions(onGenerateSheet, onAdd, onDictate)
+        if (selection == null) BottomActions(onGenerateSheet, onAdd, onDictate)
+        else SelectionActions(selection.size, onStopSelecting, onSelectAll) { confirming = true }
+    }
+    if (confirming && selection != null) {
+        ConfirmDeleteDialog(
+            title = "Delete ${counted(selection.size, "dish", "dishes")}?",
+            text = "They will be removed from the list. This cannot be undone.",
+            onConfirm = { confirming = false; onDeleteSelected() },
+            onDismiss = { confirming = false }
+        )
     }
 }
 
@@ -120,6 +150,8 @@ private fun ListHeader(
     dishes: Int,
     portions: Int,
     lastOnes: Int,
+    selecting: Boolean,
+    onSelect: () -> Unit,
     onSettings: () -> Unit
 ) {
     val extras = LocalAppExtras.current
@@ -142,6 +174,10 @@ private fun ListHeader(
                         )
                     }
                 }
+                if (!selecting) TextButton(
+                    onClick = onSelect,
+                    colors = ButtonDefaults.textButtonColors(contentColor = extras.onHeader)
+                ) { Text("Select") }
                 TextButton(
                     onClick = onSettings,
                     colors = ButtonDefaults.textButtonColors(contentColor = extras.onHeader)
@@ -186,6 +222,9 @@ private fun CategorySection(
     oldAfterDays: Int?,
     onPlus: (ItemData) -> Unit,
     onMinus: (ItemData) -> Unit,
+    selection: Set<Long>?,
+    onToggleSelected: (ItemData) -> Unit,
+    onStartSelecting: (ItemData?) -> Unit,
     onItemClick: (ItemData) -> Unit
 ) {
     val extras = LocalAppExtras.current
@@ -202,7 +241,7 @@ private fun CategorySection(
             )
             HorizontalDivider(color = extras.banner.copy(alpha = 0.6f), thickness = 2.dp)
             items.forEach { item ->
-                ItemRow(themeId, item, today, oldAfterDays, onPlus, onMinus, onItemClick)
+                ItemRow(themeId, item, today, oldAfterDays, onPlus, onMinus, selection, onToggleSelected, onStartSelecting, onItemClick)
                 HorizontalDivider(color = colors.outlineVariant)
             }
         }
@@ -225,7 +264,7 @@ private fun CategorySection(
                     )
                     items.forEachIndexed { index, item ->
                         if (index > 0) HorizontalDivider(color = colors.outlineVariant)
-                        ItemRow(themeId, item, today, oldAfterDays, onPlus, onMinus, onItemClick)
+                        ItemRow(themeId, item, today, oldAfterDays, onPlus, onMinus, selection, onToggleSelected, onStartSelecting, onItemClick)
                     }
                 }
             }
@@ -233,6 +272,7 @@ private fun CategorySection(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ItemRow(
     themeId: AppThemeId,
@@ -241,6 +281,9 @@ private fun ItemRow(
     oldAfterDays: Int?,
     onPlus: (ItemData) -> Unit,
     onMinus: (ItemData) -> Unit,
+    selection: Set<Long>?,
+    onToggleSelected: (ItemData) -> Unit,
+    onStartSelecting: (ItemData?) -> Unit,
     onItemClick: (ItemData) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
@@ -248,7 +291,10 @@ private fun ItemRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onItemClick(item) }
+            .combinedClickable(
+                onClick = { if (selection != null) onToggleSelected(item) else onItemClick(item) },
+                onLongClick = { if (selection == null) onStartSelecting(item) else onToggleSelected(item) }
+            )
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -277,7 +323,12 @@ private fun ItemRow(
             }
         }
         CountdownNumber(item.quantity)
-        Stepper(item, onPlus, onMinus)
+        if (selection == null) Stepper(item, onPlus, onMinus)
+        else Checkbox(
+            checked = item.id in selection,
+            onCheckedChange = { onToggleSelected(item) },
+            modifier = Modifier.semantics { contentDescription = "Select ${item.name}" }
+        )
     }
 }
 
@@ -341,6 +392,40 @@ private fun Stepper(item: ItemData, onPlus: (ItemData) -> Unit, onMinus: (ItemDa
                 .clickable(role = Role.Button) { onPlus(item) }
                 .semantics { contentDescription = "Increase ${item.name}" }
         ) { PlusIcon(tint = accentColor()) }
+    }
+}
+
+@Composable
+private fun SelectionActions(count: Int, onCancel: () -> Unit, onSelectAll: () -> Unit, onDelete: () -> Unit) {
+    val shape = RoundedCornerShape(LocalAppExtras.current.controlRadius)
+    Column {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            OutlinedButton(
+                onClick = onCancel, shape = shape,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp)
+            ) { Text("Cancel", maxLines = 1) }
+            OutlinedButton(
+                onClick = onSelectAll, shape = shape,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp)
+            ) { Text("All", maxLines = 1) }
+            Button(
+                onClick = onDelete, enabled = count > 0, shape = shape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError
+                ),
+                modifier = Modifier.weight(1.4f).heightIn(min = 48.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp)
+            ) { Text(if (count > 0) "Delete $count" else "Delete", maxLines = 1) }
+        }
     }
 }
 

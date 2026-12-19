@@ -75,6 +75,11 @@ class ItemRepository(
         dao.delete(item.toEntity())
     }
 
+    /** Delete the dishes with these ids. */
+    suspend fun deleteMany(ids: Set<Long>) {
+        if (ids.isNotEmpty()) dao.deleteByIds(ids.toList())
+    }
+
     /**
      * Replace everything (every freezer and dish) with [freezers] in ONE transaction: either all of it is replaced
      * or nothing changes. Ids from the file are ignored. Always leaves at least one freezer.

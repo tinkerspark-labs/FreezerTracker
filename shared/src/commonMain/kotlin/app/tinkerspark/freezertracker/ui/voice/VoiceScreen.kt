@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -13,9 +14,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import app.tinkerspark.freezertracker.data.ItemData
+import app.tinkerspark.freezertracker.platform.OpenAiSetup
 import app.tinkerspark.freezertracker.platform.rememberSpeechInput
 import app.tinkerspark.freezertracker.ui.components.AppPrimaryButton
 import app.tinkerspark.freezertracker.ui.components.AppScreen
@@ -70,6 +76,36 @@ fun VoiceScreen(
                 )
                 AppSecondaryButton(text = "Clear", onClick = { text = "" }, modifier = Modifier.fillMaxWidth())
             }
+        }
+        speech.openAi?.let { OpenAiCard(it) }
+    }
+}
+
+/** The optional switch for OpenAI dictation with the owner's own key (Android only). */
+@Composable
+private fun OpenAiCard(setup: OpenAiSetup) {
+    SectionCard {
+        Text("OpenAI dictation (optional)", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "For more accurate listening, use your own OpenAI key. The app records while you speak and sends the recording, " +
+                "then the words it heard, to OpenAI, which charges your OpenAI account. Your key stays on this phone and is not backed up. " +
+                "Switched off, Android's own speech service is used.",
+            style = MaterialTheme.typography.bodyMedium
+        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Switch(checked = setup.enabled, onCheckedChange = { setup.enabled = it })
+            Text("Use OpenAI", style = MaterialTheme.typography.bodyLarge)
+        }
+        if (setup.enabled) {
+            OutlinedTextField(
+                value = setup.key,
+                onValueChange = { setup.key = it.trim() },
+                label = { Text("OpenAI API key") },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }

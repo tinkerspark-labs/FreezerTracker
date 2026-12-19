@@ -54,6 +54,17 @@ class ItemRepositoryTest {
     }
 
     @Test
+    fun deleteManyRemovesOnlyThoseDishes() = runBlocking {
+        repository.ensureAtLeastOneFreezer()
+        val freezer = repository.freezers.first().first().id
+        listOf("A", "B", "C").forEach { repository.add(item(it, 1).copy(freezerId = freezer)) }
+        val all = repository.items.first()
+        repository.deleteMany(setOf(all[0].id, all[2].id))
+        repository.deleteMany(emptySet())
+        assertEquals(listOf(all[1].name), repository.items.first().map { it.name })
+    }
+
+    @Test
     fun restoreWithNothingLeavesOneEmptyFreezer() = runBlocking {
         repository.add(item("Old", 1))
         repository.restore(emptyList())
