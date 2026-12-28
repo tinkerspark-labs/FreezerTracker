@@ -37,12 +37,14 @@ class FreezerApp : Application() {
         if (updater == null) return
         installer.cleanUp()
         val jobs = getSystemService(JobScheduler::class.java)
-        // Scheduling again would restart the 12 hours.
-        if (jobs.getPendingJob(UPDATE_JOB_ID) == null) {
+        // Scheduling again would restart the 12 hours; only an old job that allowed mobile data is replaced.
+        @Suppress("DEPRECATION")
+        val network = jobs.getPendingJob(UPDATE_JOB_ID)?.networkType
+        if (network != JobInfo.NETWORK_TYPE_UNMETERED) {
             jobs.schedule(
                 JobInfo.Builder(UPDATE_JOB_ID, ComponentName(this, UpdateJobService::class.java))
                     .setPeriodic(UPDATE_JOB_EVERY_MS)
-                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_UNMETERED)
                     .setPersisted(true)
                     .build()
             )

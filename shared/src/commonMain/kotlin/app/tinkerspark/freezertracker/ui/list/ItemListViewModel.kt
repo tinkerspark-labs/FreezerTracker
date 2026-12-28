@@ -9,6 +9,7 @@ import app.tinkerspark.freezertracker.data.ItemData
 import app.tinkerspark.freezertracker.data.ItemRepository
 import app.tinkerspark.freezertracker.data.ItemSort
 import app.tinkerspark.freezertracker.data.groupForList
+import app.tinkerspark.freezertracker.util.todayDayStart
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -102,7 +103,7 @@ class ItemListViewModel(private val repository: ItemRepository) : ViewModel() {
     }
 
     fun plus(item: ItemData) {
-        viewModelScope.launch { repository.increment(item.id) }
+        viewModelScope.launch { repository.increment(item.id, todayDayStart()) }
     }
 
     fun minus(item: ItemData) {

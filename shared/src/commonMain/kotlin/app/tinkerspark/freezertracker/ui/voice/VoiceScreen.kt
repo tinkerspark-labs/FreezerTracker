@@ -1,5 +1,7 @@
 package app.tinkerspark.freezertracker.ui.voice
 
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -92,8 +94,13 @@ private fun OpenAiCard(setup: OpenAiSetup) {
                 "Switched off, Android's own speech service is used.",
             style = MaterialTheme.typography.bodyMedium
         )
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Switch(checked = setup.enabled, onCheckedChange = { setup.enabled = it })
+        // The whole row is the switch, so a screen reader says what it switches.
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.toggleable(value = setup.enabled, role = Role.Switch) { setup.enabled = it }
+        ) {
+            Switch(checked = setup.enabled, onCheckedChange = null)
             Text("Use OpenAI", style = MaterialTheme.typography.bodyLarge)
         }
         if (setup.enabled) {

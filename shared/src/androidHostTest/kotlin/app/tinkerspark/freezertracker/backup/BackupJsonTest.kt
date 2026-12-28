@@ -104,4 +104,15 @@ class BackupJsonTest {
         failsWith("[{}]", "")
         failsWith("""[{"id":1,"name":"A","category":"MEALS","quantity":1,"updatedAt":0},]""", "")
     }
+
+    @Test
+    fun oversizedValuesAreCutDownNotRefused() {
+        val long = "a".repeat(500)
+        val text = "[{\"id\":1,\"name\":\"$long\",\"category\":\"MEALS\",\"quantity\":2000000000,\"updatedAt\":1}," +
+            "{\"id\":2,\"name\":\"  \",\"category\":\"MEALS\",\"quantity\":1,\"updatedAt\":1}]"
+        val (big, blank) = BackupJson.decode(text).single().items
+        assertEquals(200, big.name.length)
+        assertEquals(9999, big.quantity)
+        assertEquals("Unnamed", blank.name)
+    }
 }

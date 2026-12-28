@@ -76,12 +76,25 @@ class ItemRepositoryTest {
     fun incrementAndDecrementChangeOnlyTheQuantity() = runBlocking {
         repository.add(item("Soup", 2))
         val id = repository.items.first().single().id
-        repository.increment(id)
-        repository.increment(id)
+        repository.increment(id, 100L)
+        repository.increment(id, 100L)
         repository.decrement(id)
         val saved = repository.get(id)!!
         assertEquals(3, saved.quantity)
         assertEquals("Soup", saved.name)
+    }
+
+    @Test
+    fun restockingFromZeroDatesTheDishAndTheCountStopsAtTheLimit() = runBlocking {
+        repository.add(item("Soup", 0))
+        val id = repository.items.first().single().id
+        repository.increment(id, 500L)
+        assertEquals(500L, repository.get(id)!!.frozenAt)
+        repository.increment(id, 900L)
+        assertEquals(500L, repository.get(id)!!.frozenAt)
+        repository.update(repository.get(id)!!.copy(quantity = 9999))
+        repository.increment(id, 900L)
+        assertEquals(9999, repository.get(id)!!.quantity)
     }
 
     @Test

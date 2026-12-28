@@ -54,9 +54,9 @@ class ItemRepository(
         dao.update(item.toEntity())
     }
 
-    /** Add one to the item's quantity. */
-    suspend fun increment(id: Long) {
-        dao.increment(id, now())
+    /** Add one to the item's quantity. [today] is the date frozen if the dish was at 0. */
+    suspend fun increment(id: Long, today: Long) {
+        dao.increment(id, today, now())
     }
 
     /** Take one off the item's quantity (never below 0). */

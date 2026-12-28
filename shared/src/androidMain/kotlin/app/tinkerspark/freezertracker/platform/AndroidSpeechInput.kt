@@ -22,6 +22,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -163,6 +166,13 @@ class AndroidSpeechInput internal constructor(private val context: Context, priv
         }
     }
 
+    /** The app left the screen: a recording is thrown away, never sent. A clip already on its way is left alone. */
+    internal fun leftApp() {
+        if (recorder == null) return
+        dispose()
+        note = "Recording stopped because you left the app. Nothing was sent."
+    }
+
     internal fun dispose() {
         recorder?.let { r -> try { r.stop() } catch (e: RuntimeException) { } ; r.release() }
         recorder = null
@@ -190,6 +200,14 @@ actual fun rememberSpeechInput(onText: (String) -> Unit): SpeechInput {
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { input.permissionResult(it) }
     input.launchDialog = { dialog.launch(it) }
     input.askPermission = { permission.launch(Manifest.permission.RECORD_AUDIO) }
-    DisposableEffect(input) { onDispose { input.dispose() } }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(input, lifecycle) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) input.leftApp() }
+        lifecycle.addObserver(observer)
+        onDispose {
+            lifecycle.removeObserver(observer)
+            input.dispose()
+        }
+    }
     return input
 }

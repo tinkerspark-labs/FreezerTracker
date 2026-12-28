@@ -5,6 +5,8 @@ import app.tinkerspark.freezertracker.data.DEFAULT_FREEZER_NAME
 import app.tinkerspark.freezertracker.data.FreezerNames
 import app.tinkerspark.freezertracker.data.FreezerWithItems
 import app.tinkerspark.freezertracker.data.ItemData
+import app.tinkerspark.freezertracker.data.MAX_NAME_LENGTH
+import app.tinkerspark.freezertracker.data.MAX_QUANTITY
 
 /**
  * Hand-written JSON encoder/decoder for a backup: a list of freezers, each with its dishes.
@@ -213,7 +215,8 @@ private class JsonParser(private val text: String) {
         if (quantity < 0) {
             throw IllegalArgumentException("Quantity must be 0 or more, got $quantity")
         }
-        return ItemData(id = id, name = name, category = category, quantity = quantity, updatedAt = updatedAt, frozenAt = frozenAt)
+        // Clamped, not refused: an older version could save more than this, and its backup must still load.
+        return ItemData(id = id, name = name.take(MAX_NAME_LENGTH).ifBlank { "Unnamed" }, category = category, quantity = quantity.coerceAtMost(MAX_QUANTITY), updatedAt = updatedAt, frozenAt = frozenAt)
     }
 
     private fun parseString(): String {

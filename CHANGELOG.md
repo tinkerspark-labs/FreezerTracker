@@ -2,6 +2,16 @@
 
 What changed in each release, newest first.
 
+## 1.3.1 (29 December 2026)
+- **Backups:** saving over a longer old backup no longer leaves its tail behind, and rotating the phone or Android closing the app while you pick the file no longer leaves an empty one. Import now offers files that other apps labelled differently, refuses files too big to be a backup, and reads in the background.
+- **Freezers:** a new dish can no longer go to the wrong freezer (or crash the app) after Android had closed the app.
+- **Date frozen:** a dish restocked from 0 with + or dictation gets today's date.
+- **Dictation:** accented letters are kept. Leaving the app stops an OpenAI recording and sends nothing (Android).
+- **Rotation (Android):** typed text and recordings are no longer lost.
+- **Sheet (Android):** a long freezer name is printed smaller instead of running off the page.
+- **Updates (Android):** background downloads wait for Wi-Fi. Clearer message when a phone cannot run a new version.
+- **Accessibility:** the OpenAI switch is named for screen readers, and the − and + buttons are larger.
+
 ## 1.3.0 (28 December 2026)
 - **Updates inside the app (Android):** the app offers a newer version with Update now, Later or Skip, then downloads and installs it itself. Android asks you to allow installs from the app the first time, and Google Play Protect may ask about a scan.
 - **Automatic checks:** at most once every 6 hours, on opening the app, and in the background if you switch on background downloads. Check for updates on the About screen works at any time.

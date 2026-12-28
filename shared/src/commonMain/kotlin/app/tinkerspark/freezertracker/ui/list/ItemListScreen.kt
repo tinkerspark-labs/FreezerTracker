@@ -372,14 +372,14 @@ private fun Stepper(item: ItemData, onPlus: (ItemData) -> Unit, onMinus: (ItemDa
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .height(44.dp)
+            .height(48.dp)
             .border(BorderStroke(1.dp, colors.outline), shape)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .width(44.dp)
-                .height(44.dp)
+                .width(48.dp)
+                .height(48.dp)
                 .clickable(role = Role.Button) { onMinus(item) }
                 .semantics { contentDescription = "Decrease ${item.name}" }
         ) { MinusIcon(tint = colors.onSurface) }
@@ -387,8 +387,8 @@ private fun Stepper(item: ItemData, onPlus: (ItemData) -> Unit, onMinus: (ItemDa
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .width(44.dp)
-                .height(44.dp)
+                .width(48.dp)
+                .height(48.dp)
                 .clickable(role = Role.Button) { onPlus(item) }
                 .semantics { contentDescription = "Increase ${item.name}" }
         ) { PlusIcon(tint = accentColor()) }

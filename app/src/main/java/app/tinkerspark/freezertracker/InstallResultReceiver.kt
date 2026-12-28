@@ -27,7 +27,10 @@ class InstallResultReceiver : BroadcastReceiver() {
             // The new version replaces this process.
             PackageInstaller.STATUS_SUCCESS -> {}
             PackageInstaller.STATUS_FAILURE_ABORTED -> updater.installCancelled()
-            PackageInstaller.STATUS_FAILURE_CONFLICT, PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> updater.installFailed(
+            PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> updater.installFailed(
+                "This version does not support your phone. Keep the one you have."
+            )
+            PackageInstaller.STATUS_FAILURE_CONFLICT -> updater.installFailed(
                 "This copy is signed differently from the new one. Export a backup, uninstall, install the new APK, then import."
             )
             PackageInstaller.STATUS_FAILURE_STORAGE -> updater.installFailed("There is not enough space on the phone.")

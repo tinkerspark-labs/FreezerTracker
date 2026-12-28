@@ -1,5 +1,7 @@
 package app.tinkerspark.freezertracker.ui.backup
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import app.tinkerspark.freezertracker.ui.components.counted
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -54,7 +56,7 @@ fun BackupScreen(repository: ItemRepository, onBack: () -> Unit) {
             } else {
                 coroutineScope.launch {
                     try {
-                        val freezers = BackupJson.decode(text)
+                        val freezers = withContext(Dispatchers.Default) { BackupJson.decode(text) }
                         currentFreezers = repository.freezers.first().size
                         currentDishes = repository.items.first().size
                         pendingImport = freezers

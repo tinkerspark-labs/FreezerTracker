@@ -16,8 +16,8 @@ class VoiceViewModel(private val repository: ItemRepository) : ViewModel() {
         val now = currentTimeMillis()
         val today = todayDayStart()
         viewModelScope.launch {
-            for (item in VoicePlan.writes(rows, now)) {
-                if (item.id != 0L) repository.update(item) else repository.add(item.copy(freezerId = freezerId, frozenAt = today))
+            for (item in VoicePlan.writes(rows, now, today)) {
+                if (item.id != 0L) repository.update(item) else repository.add(item.copy(freezerId = freezerId))
             }
         }
     }

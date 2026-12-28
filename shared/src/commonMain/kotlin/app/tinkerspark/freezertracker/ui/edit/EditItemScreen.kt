@@ -1,5 +1,6 @@
 package app.tinkerspark.freezertracker.ui.edit
 
+import app.tinkerspark.freezertracker.data.MAX_NAME_LENGTH
 import app.tinkerspark.freezertracker.ui.components.ConfirmDeleteDialog
 import app.tinkerspark.freezertracker.ui.components.AppDangerButton
 import app.tinkerspark.freezertracker.util.currentTimeMillis
@@ -70,7 +71,7 @@ fun EditItemScreen(
         SectionCard {
             OutlinedTextField(
                 value = item.name,
-                onValueChange = { itemState.value = itemState.value.copy(name = it) },
+                onValueChange = { itemState.value = itemState.value.copy(name = it.take(MAX_NAME_LENGTH)) },
                 label = { Text("Name") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()

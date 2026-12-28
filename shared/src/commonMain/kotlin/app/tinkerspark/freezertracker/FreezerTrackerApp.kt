@@ -13,13 +13,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.LayoutDirection
-import app.tinkerspark.freezertracker.data.DEFAULT_FREEZER_ID
 import app.tinkerspark.freezertracker.data.ItemData
 import app.tinkerspark.freezertracker.data.ItemSort
 import app.tinkerspark.freezertracker.data.OldLimit
@@ -44,6 +44,7 @@ import app.tinkerspark.freezertracker.ui.theme.FreezerTrackerTheme
 import app.tinkerspark.freezertracker.ui.voice.VoiceScreen
 import app.tinkerspark.freezertracker.ui.voice.VoiceViewModel
 import app.tinkerspark.freezertracker.update.UpdateViewModel
+import kotlinx.coroutines.delay
 
 private const val PREF_THEME = "theme"
 private const val PREF_FREEZER = "freezer"
@@ -113,6 +114,13 @@ fun FreezerTrackerApp(
         // System Back and each header arrow go to the screen's parent.
         val goBack = { currentScreen = currentScreen.parent }
         PlatformBackHandler(enabled = currentScreen !is Screen.List, onBack = goBack)
+        // Checked every minute, so ages are right after the app sat open (or in the background) past midnight.
+        val today by produceState(todayDayStart()) {
+            while (true) {
+                delay(60_000)
+                value = todayDayStart()
+            }
+        }
 
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
             // Keep every screen clear of the gesture bar and the sides. Each screen's header draws
@@ -136,7 +144,7 @@ fun FreezerTrackerApp(
                             onSelectFreezer = { listViewModel.select(it) },
                             onAddFreezer = { listViewModel.addFreezer(it) },
                             groupedItems = groupedItems,
-                            today = remember { todayDayStart() },
+                            today = today,
                             oldAfterDays = oldLimit.value.days,
                             onPlus = { listViewModel.plus(it) },
                             onMinus = { listViewModel.minus(it) },
@@ -155,8 +163,13 @@ fun FreezerTrackerApp(
                     }
                     is Screen.Edit -> {
                         val loaded = remember(screen.id) { mutableStateOf<ItemData?>(null) }
-                        LaunchedEffect(screen.id) {
-                            loaded.value = editViewModel.load(screen.id, currentFreezer?.id ?: DEFAULT_FREEZER_ID)
+                        val freezerId = currentFreezer?.id
+                        // Waits for the freezer (not there yet right after Android restarted the app), and loads
+                        // only once so typed text is never overwritten.
+                        LaunchedEffect(screen.id, freezerId) {
+                            if (freezerId != null && loaded.value == null) {
+                                loaded.value = editViewModel.load(screen.id, freezerId)
+                            }
                         }
                         val current = loaded.value
                         if (current == null) {
@@ -165,7 +178,7 @@ fun FreezerTrackerApp(
                             val editing = remember(current) { mutableStateOf(current) }
                             EditItemScreen(
                                 itemState = editing,
-                                today = remember { todayDayStart() },
+                                today = today,
                                 onSave = { item ->
                                     editViewModel.save(item)
                                     currentScreen = Screen.List
@@ -180,11 +193,16 @@ fun FreezerTrackerApp(
                     }
                     is Screen.Voice -> {
                         val groupedItems by listViewModel.items.collectAsState()
-                        VoiceScreen(
-                            items = groupedItems.values.flatten(),
-                            onAdd = { voiceViewModel.add(it, currentFreezer?.id ?: DEFAULT_FREEZER_ID) },
-                            onBack = goBack
-                        )
+                        val freezerId = currentFreezer?.id
+                        if (freezerId == null) {
+                            Text(text = "Loading...", modifier = Modifier.statusBarsPadding())
+                        } else {
+                            VoiceScreen(
+                                items = groupedItems.values.flatten(),
+                                onAdd = { voiceViewModel.add(it, freezerId) },
+                                onBack = goBack
+                            )
+                        }
                     }
                     is Screen.Sheet -> {
                         SheetScreen(

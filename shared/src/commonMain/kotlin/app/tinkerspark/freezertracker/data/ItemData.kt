@@ -1,6 +1,10 @@
 package app.tinkerspark.freezertracker.data
 
 
+/** The most portions of one dish, and the longest name, the app will keep. */
+const val MAX_QUANTITY = 9999
+const val MAX_NAME_LENGTH = 200
+
 /**
  * The dish as the UI, sheet and backup see it (no Room types).
  */

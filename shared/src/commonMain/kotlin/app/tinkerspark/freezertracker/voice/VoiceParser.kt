@@ -208,7 +208,7 @@ object VoiceParser {
     private fun tokenize(text: String): List<String> =
         text.lowercase()
             .replace(Regex("(?<=\\d)[.,](?=\\d)"), "\u0000")
-            .replace(Regex("[^a-z0-9'’\\- \u0000]"), " ")
+            .replace(Regex("[^\\p{L}\\p{M}0-9'’\\- \u0000]"), " ")
             .replace('\u0000', '.')
             .replace('’', '\'')
             .split(Regex("\\s+"))

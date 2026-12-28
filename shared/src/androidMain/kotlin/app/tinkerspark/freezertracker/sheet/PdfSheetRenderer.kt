@@ -73,6 +73,11 @@ object PdfSheetRenderer {
             if (headerFillPaint != null) canvas.drawRect(headerLeft, headerTop, headerRight, headerBottom, headerFillPaint)
             val title = SheetTitle.text(freezerName, index + 1, pageCount)
             val headerCenterY = (headerTop + headerBottom) / 2
+            // A long freezer name gets smaller type rather than running off the page.
+            headerTextPaint.textSize = style.titleSize
+            val titleRoom = headerRight - headerLeft - 8f
+            val titleWidth = headerTextPaint.measureText(title)
+            if (titleWidth > titleRoom) headerTextPaint.textSize = style.titleSize * titleRoom / titleWidth
             canvas.drawText(
                 title,
                 spec.pageWidth / 2,

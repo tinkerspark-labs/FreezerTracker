@@ -9,6 +9,18 @@ data class ReleaseNotes(val version: String, val title: String, val items: List<
  */
 val RELEASE_NOTES: List<ReleaseNotes> = listOf(
     ReleaseNotes(
+        version = "1.3.1",
+        title = "Fixes",
+        items = listOf(
+            "Backups: saving over an older file, or rotating while saving, no longer leaves a broken or empty backup.",
+            "A new dish can no longer go into the wrong freezer after Android has closed the app in the background.",
+            "A dish restocked from 0 now shows today's date frozen.",
+            "Dictation keeps accented letters, so crème brûlée stays crème brûlée.",
+            "Android: rotating the phone no longer loses what you are typing or recording, and leaving the app stops an OpenAI recording without sending it.",
+            "Android: background downloads now wait for Wi-Fi."
+        )
+    ),
+    ReleaseNotes(
         version = "1.3.0",
         title = "Updates inside the app",
         items = listOf(

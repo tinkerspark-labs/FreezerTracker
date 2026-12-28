@@ -73,7 +73,7 @@ fun UpdateSection(updates: UpdateViewModel) {
         FilterChip(
             selected = updater.downloadInBackground,
             onClick = { updater.downloadInBackground = !updater.downloadInBackground },
-            label = { Text("Download updates in the background") }
+            label = { Text("Download updates in the background on Wi-Fi") }
         )
     }
 }

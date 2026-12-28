@@ -1,6 +1,8 @@
 package app.tinkerspark.freezertracker.voice
 
 import app.tinkerspark.freezertracker.data.ItemData
+import app.tinkerspark.freezertracker.data.MAX_NAME_LENGTH
+import app.tinkerspark.freezertracker.data.MAX_QUANTITY
 
 /** One dish ready to add: what was heard, and the dish already on the list with the same name, if any. */
 data class PlannedRow(val entry: ParsedEntry, val existing: ItemData?)
@@ -33,13 +35,17 @@ object VoicePlan {
      * The items to write: an existing dish gets the heard number added to its count, a new dish is created.
      * Rows with a quantity of 0 are skipped.
      */
-    fun writes(rows: List<PlannedRow>, now: Long): List<ItemData> =
+    fun writes(rows: List<PlannedRow>, now: Long, today: Long): List<ItemData> =
         rows.filter { it.entry.quantity > 0 }.map { row ->
             val existing = row.existing
             if (existing != null) {
-                existing.copy(quantity = (existing.quantity + row.entry.quantity).coerceAtMost(9999), updatedAt = now)
+                existing.copy(
+                    quantity = (existing.quantity + row.entry.quantity).coerceAtMost(MAX_QUANTITY),
+                    frozenAt = if (existing.quantity == 0) today else existing.frozenAt,
+                    updatedAt = now
+                )
             } else {
-                ItemData(name = row.entry.name, category = row.entry.category, quantity = row.entry.quantity, updatedAt = now)
+                ItemData(name = row.entry.name.take(MAX_NAME_LENGTH), category = row.entry.category, quantity = row.entry.quantity, updatedAt = now, frozenAt = today)
             }
         }
 }

@@ -16,6 +16,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -26,12 +27,29 @@ import app.tinkerspark.freezertracker.sheet.PdfSheetRenderer
 import app.tinkerspark.freezertracker.sheet.SheetPlan
 import app.tinkerspark.freezertracker.sheet.SheetStyle
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+
+/** A backup of thousands of dishes is well under this; anything bigger is not one of ours. */
+private const val MAX_BACKUP_BYTES = 5 * 1024 * 1024
+
+private fun readLimited(stream: InputStream): String {
+    val out = ByteArrayOutputStream()
+    val buffer = ByteArray(8192)
+    while (true) {
+        val read = stream.read(buffer)
+        if (read < 0) return out.toString("UTF-8")
+        out.write(buffer, 0, read)
+        if (out.size() > MAX_BACKUP_BYTES) throw IOException("The file is too big to be a backup")
+    }
+}
 
 actual fun formatDateTime(millis: Long): String =
     SimpleDateFormat("d MMM yyyy, h:mm a", Locale.getDefault()).format(Date(millis))
@@ -189,35 +207,43 @@ actual fun rememberBackupFiles(
     val context = LocalContext.current
     val exported by rememberUpdatedState(onExported)
     val imported by rememberUpdatedState(onImported)
-    // The text waiting for the user to choose where to save it.
-    val pendingExport = remember { arrayOfNulls<String>(1) }
+    // The text waiting for the user to choose where to save it. A file, so it survives Android closing the app
+    // while the file picker is open.
+    val pendingExport = remember { File(context.cacheDir, "pending-backup.json") }
+    val scope = rememberCoroutineScope()
 
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
-        val text = pendingExport[0]
-        pendingExport[0] = null
-        if (uri != null && text != null) {
+        if (uri != null) {
             try {
-                val stream = context.contentResolver.openOutputStream(uri)
+                val bytes = pendingExport.readBytes()
+                // "wt" empties an existing file first; plain "w" can leave the tail of a longer old backup.
+                val stream = context.contentResolver.openOutputStream(uri, "wt")
                     ?: throw IOException("Could not open the file for writing")
-                stream.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+                stream.use { it.write(bytes) }
                 exported(null)
             } catch (e: IOException) {
                 exported(e.message ?: "Could not write the file")
             }
         }
+        pendingExport.delete()
     }
     val importLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri != null) {
-            try {
-                val stream = context.contentResolver.openInputStream(uri)
-                    ?: throw IOException("Could not open the file for reading")
-                imported(stream.use { it.readBytes().toString(Charsets.UTF_8) }, null)
-            } catch (e: IOException) {
-                imported(null, e.message ?: "Could not read the file")
+            scope.launch {
+                try {
+                    val text = withContext(Dispatchers.IO) {
+                        val stream = context.contentResolver.openInputStream(uri)
+                            ?: throw IOException("Could not open the file for reading")
+                        stream.use { readLimited(it) }
+                    }
+                    imported(text, null)
+                } catch (e: IOException) {
+                    imported(null, e.message ?: "Could not read the file")
+                }
             }
         }
     }
@@ -225,12 +251,18 @@ actual fun rememberBackupFiles(
     return remember(exportLauncher, importLauncher) {
         object : BackupFiles {
             override fun export(fileName: String, text: String) {
-                pendingExport[0] = text
+                try {
+                    pendingExport.writeText(text)
+                } catch (e: IOException) {
+                    exported(e.message ?: "Could not prepare the file")
+                    return
+                }
                 exportLauncher.launch(fileName)
             }
 
             override fun import() {
-                importLauncher.launch(arrayOf("application/json"))
+                // Some mail and cloud apps label a .json file as something else.
+                importLauncher.launch(arrayOf("application/json", "text/json", "text/plain", "application/octet-stream"))
             }
         }
     }
