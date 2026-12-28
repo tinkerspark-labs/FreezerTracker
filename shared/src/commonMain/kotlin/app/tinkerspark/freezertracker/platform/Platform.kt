@@ -33,7 +33,7 @@ interface SettingsStore {
  * a store would be another implementation. With none (iOS, and Android store builds) the app does not check.
  */
 interface UpdateSource {
-    /** The latest published version and the link to get it, or null when nothing is published. Throws when it cannot be read. */
+    /** The latest published version and the link to get it, or null when there is no news of one. Throws when it cannot be read. */
     suspend fun latestRelease(): AvailableUpdate?
 }
 

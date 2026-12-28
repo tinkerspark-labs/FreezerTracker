@@ -4,8 +4,15 @@
 
     <!-- Microphone: only when the owner switches on OpenAI dictation on the Dictate screen (AndroidSpeechInput). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- Internet: to ask GitHub whether a newer version has been released (GitHubUpdateSource), and for the optional OpenAI dictation (OpenAiClient). -->
+    <!-- Internet: to ask GitHub for a newer release and download it (GitHubUpdateSource, AndroidUpdateInstaller), and for the optional OpenAI dictation (OpenAiClient). -->
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- In-app updates: install a downloaded release, without a second prompt where Android 12+ allows it. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <!-- The background update job: it needs a network, and is kept across restarts. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:allowBackup="true"
@@ -29,7 +36,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-            <provider
+        <receiver
+            android:name=".InstallResultReceiver"
+            android:exported="false" />
+        <service
+            android:name=".UpdateJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="app.tinkerspark.freezertracker.fileprovider"
             android:exported="false"

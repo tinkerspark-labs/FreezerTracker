@@ -2,6 +2,12 @@
 
 What changed in each release, newest first.
 
+## 1.3.0 (28 December 2026)
+- **Updates inside the app (Android):** the app offers a newer version with Update now, Later or Skip, then downloads and installs it itself. Android asks you to allow installs from the app the first time, and Google Play Protect may ask about a scan.
+- **Automatic checks:** at most once every 6 hours, on opening the app, and in the background if you switch on background downloads. Check for updates on the About screen works at any time.
+- **Background download:** an optional switch on the About screen. Nothing installs without a tap.
+- **No more shared limit:** the check reads a small file attached to each release instead of GitHub's API.
+
 ## 1.2.4 (20 December 2026)
 - **Delete several dishes:** tap Select (or long-press a dish) on the list, tick the dishes, then Delete. It asks before removing them.
 - **Dictation (Android):** it now always uses Android's own speech dialog, which hears words more accurately than the offline listener it replaced. The app no longer needs the microphone permission for this.

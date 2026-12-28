@@ -1,7 +1,7 @@
 name: Release
 
 # Pushing a tag like v1.2.0 builds the signed release APK and attaches it to a GitHub Release, with that version's
-# notes from CHANGELOG.md. The app's update check reads the latest release. Nobody signs by hand.
+# notes from CHANGELOG.md, and a latest.json which is what the app's update check reads. Nobody signs by hand.
 on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
@@ -55,6 +55,7 @@ jobs:
           fi
           awk -v head="## $version " 'index($0, head) == 1 { found = 1; next } found && /^## / { exit } found' CHANGELOG.md > release-notes.md
           [ -s release-notes.md ] || { echo "::error::CHANGELOG.md has no notes for $version"; exit 1; }
+          echo "VERSION_CODE=$now" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
@@ -98,10 +99,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           title="FreezerTracker ${TAG#v}"
+          apk="FreezerTracker-${TAG#v}.apk"
+          jq -n --arg version "${TAG#v}" --argjson versionCode "$VERSION_CODE" \
+            --arg apkUrl "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$apk" \
+            --rawfile notes release-notes.md '$ARGS.named' > latest.json
           # Safe to run again after a partial failure: an existing release gets its file and notes replaced.
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "FreezerTracker-${TAG#v}.apk" --clobber
+            gh release upload "$TAG" "$apk" latest.json --clobber
             gh release edit "$TAG" --title "$title" --notes-file release-notes.md
           else
-            gh release create "$TAG" "FreezerTracker-${TAG#v}.apk" --verify-tag --title "$title" --notes-file release-notes.md
+            gh release create "$TAG" "$apk" latest.json --verify-tag --title "$title" --notes-file release-notes.md
           fi

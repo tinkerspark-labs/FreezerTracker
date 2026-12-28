@@ -9,19 +9,17 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.tinkerspark.freezertracker.platform.AndroidSettingsStore
 import app.tinkerspark.freezertracker.platform.AndroidSheetStore
-import app.tinkerspark.freezertracker.platform.GitHubUpdateSource
-import app.tinkerspark.freezertracker.platform.canCheckForUpdates
 import app.tinkerspark.freezertracker.ui.edit.EditItemViewModel
 import app.tinkerspark.freezertracker.ui.list.ItemListViewModel
 import app.tinkerspark.freezertracker.ui.sheet.SheetViewModel
 import app.tinkerspark.freezertracker.ui.voice.VoiceViewModel
-import app.tinkerspark.freezertracker.update.UpdateChecker
 import app.tinkerspark.freezertracker.update.UpdateViewModel
-
-private const val PREFS_NAME = "settings"
 
 /** Android's door into the app: it makes the ViewModels and the phone-specific stores, then shows [FreezerTrackerApp]. */
 class MainActivity : ComponentActivity() {
+    // Null in a store build.
+    private var updateViewModel: UpdateViewModel? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -44,10 +42,9 @@ class MainActivity : ComponentActivity() {
             viewModelFactory { initializer { VoiceViewModel(appContainer.repository) } }
         }
         val settings = AndroidSettingsStore(getSharedPreferences(PREFS_NAME, MODE_PRIVATE))
-        val updateViewModel: UpdateViewModel by viewModels {
-            viewModelFactory {
-                initializer { UpdateViewModel(UpdateChecker(GitHubUpdateSource(), settings) { System.currentTimeMillis() }) }
-            }
+        updateViewModel = (application as FreezerApp).updater?.let { updater ->
+            val model: UpdateViewModel by viewModels { viewModelFactory { initializer { UpdateViewModel(updater) } } }
+            model
         }
 
         setContent {
@@ -58,9 +55,19 @@ class MainActivity : ComponentActivity() {
                 sheetViewModel = sheetViewModel,
                 voiceViewModel = voiceViewModel,
                 settings = settings,
-                // A store updates the app itself, and Google Play does not allow a link to an outside download.
-                updates = if (canCheckForUpdates(this)) updateViewModel else null
+                updates = updateViewModel
             )
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Already visible after a rotation, which is not "coming back to the app".
+        updateViewModel?.let { if (!it.updater.visible) it.onForeground() }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) updateViewModel?.updater?.onBackground()
     }
 }

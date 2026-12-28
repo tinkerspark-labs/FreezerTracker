@@ -10,8 +10,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UpdateTest {
-    private fun json(tag: String, url: String = "$RELEASES_PAGE/download/$tag/FreezerTracker.apk") =
-        """{"tag_name": "$tag", "body": "say \"tag_name\": \"v9\"", "assets": [{"browser_download_url": "$url"}]}"""
+    // The shape the release workflow writes.
+    private fun json(url: String = "$RELEASES_PAGE/download/v1.3.0/FreezerTracker-1.3.0.apk") = """{
+      "version": "1.3.0",
+      "versionCode": 8,
+      "apkUrl": "$url",
+      "notes": "- say \\\"version\\\": \\\"9.9\\\"\\n- more\\n"
+    }"""
 
     private class Settings : SettingsStore {
         private val values = mutableMapOf<String, String>()
@@ -37,52 +42,183 @@ class UpdateTest {
         assertFalse(isNewerVersion("latest", "1.1"))
     }
 
+    private class Installer : UpdateInstaller {
+        var allowed = true
+        var failDownload = false
+        var downloads = 0
+        var installs = 0
+        override suspend fun download(update: AvailableUpdate, onProgress: (Int) -> Unit) {
+            downloads++
+            if (failDownload) error("cut short")
+        }
+        override fun canInstall() = allowed
+        override fun askToAllowInstalls() {}
+        override suspend fun install(update: AvailableUpdate) { installs++ }
+        override fun cleanUp() {}
+    }
+
+    private var now = 1_000L
+    private val settings = Settings()
+    private val installer = Installer()
+    private val source = Source { release("1.3.0") }
+    private fun updater() = AppUpdater(source, installer, settings, "1.2") { now }
+
     @Test
-    fun theLinkIsOurApkOrTheReleasesPage() {
-        assertEquals("1.3.0", githubRelease(json("v1.3.0")).version)
-        assertEquals("$RELEASES_PAGE/download/v1.3.0/FreezerTracker.apk", githubRelease(json("v1.3.0")).downloadUrl)
-        assertEquals(RELEASES_PAGE, githubRelease(json("v1.3.0", "https://example.com/bad.apk")).downloadUrl)
+    fun onlyOurApkIsTaken() {
+        assertEquals(
+            AvailableUpdate("1.3.0", "$RELEASES_PAGE/download/v1.3.0/FreezerTracker-1.3.0.apk"), latestJson(json())
+        )
+        assertNull(latestJson(json("https://example.com/bad.apk")))
+        assertNull(latestJson("<html>sign in to the network</html>"))
     }
 
     @Test
-    fun aMissingReleaseAndAFailureAreToldApart() = runBlocking {
-        val settings = Settings()
-        assertEquals(UpdateResult.NoRelease, UpdateChecker(Source { null }, settings) { 0 }.check("1.2"))
-        assertEquals(UpdateResult.Failed, UpdateChecker(Source { error("offline") }, settings) { 0 }.check("1.2"))
-        assertEquals(UpdateResult.Failed, UpdateChecker(Source { githubRelease("<html>") }, settings) { 0 }.check("1.2"))
-        assertEquals(UpdateResult.UpToDate, UpdateChecker(Source { release("1.2.0") }, settings) { 0 }.check("1.2"))
+    fun aCheckTellsTheCasesApart() = runBlocking {
+        val updater = updater()
+        source.answer = { null }
+        updater.check(manual = true)
+        assertEquals(UpdateState.NoRelease, updater.state)
+        source.answer = { release("1.2.0") }
+        updater.check(manual = true)
+        assertEquals(UpdateState.UpToDate, updater.state)
+        source.answer = { error("offline") }
+        updater.check(manual = false)
+        assertEquals(UpdateState.UpToDate, updater.state)
+        updater.check(manual = true)
+        assertTrue(updater.state is UpdateState.Failed)
+        assertEquals(0, installer.installs)
     }
 
     @Test
-    fun onOpenItAsksOnceAWeekAndRetriesAfterAFailure() = runBlocking {
-        var now = 1000L
-        val source = Source { error("offline") }
-        val checker = UpdateChecker(source, Settings()) { now }
-        assertNull(checker.checkOnOpen("1.2"))
-        source.answer = { release("1.3.0") }
-        assertEquals("1.3.0", checker.checkOnOpen("1.2")?.version)
-        assertNull(checker.checkOnOpen("1.2"))
+    fun automaticChecksAreSixHoursApartAcrossRestartsAndCountFailures() = runBlocking {
+        source.answer = { error("offline") }
+        updater().onForeground()
+        updater().onForeground()
+        updater().check(manual = false) // the background job
+        assertEquals(1, source.calls)
+        now += UPDATE_CHECK_GAP_MS - 1
+        updater().onForeground()
+        assertEquals(1, source.calls)
+        now += 1
+        updater().onForeground()
         assertEquals(2, source.calls)
-        now += UPDATE_CHECK_EVERY_MS
-        assertEquals("1.3.0", checker.checkOnOpen("1.2")?.version)
+        updater().check(manual = true)
+        assertEquals(3, source.calls)
+        now += UPDATE_CHECK_GAP_MS
+        updater().apply { auto = false; onForeground() }
+        assertEquals(3, source.calls)
+        assertEquals(0, installer.downloads)
     }
 
     @Test
-    fun laterAndTheSwitchKeepItQuiet() = runBlocking {
-        var now = 1000L
-        val source = Source { release("1.3.0") }
-        val checker = UpdateChecker(source, Settings()) { now }
-        checker.later(checker.checkOnOpen("1.2")!!)
-        now += UPDATE_CHECK_EVERY_MS
-        assertNull(checker.checkOnOpen("1.2"))
-        assertTrue(checker.check("1.2") is UpdateResult.Available)
-        source.answer = { release("1.4.0") }
-        now += UPDATE_CHECK_EVERY_MS
-        assertEquals("1.4.0", checker.checkOnOpen("1.2")?.version)
-        checker.weekly = false
-        now += UPDATE_CHECK_EVERY_MS
-        val before = source.calls
-        assertNull(checker.checkOnOpen("1.2"))
-        assertEquals(before, source.calls)
+    fun theOfferOutlivesTheAppWithoutAskingAgain() = runBlocking {
+        updater().onForeground()
+        val restarted = updater()
+        restarted.onForeground()
+        assertEquals(UpdateState.Available(release("1.3.0")), restarted.state)
+        assertEquals(1, source.calls)
+        assertEquals(UpdateState.Idle, AppUpdater(source, installer, settings, "1.3") { now }.state)
+    }
+
+    @Test
+    fun aReleaseWithoutTheFileIsQuiet() = runBlocking {
+        val updater = updater()
+        updater.onForeground()
+        source.answer = { null }
+        now += UPDATE_CHECK_GAP_MS
+        updater.onForeground()
+        assertEquals(UpdateState.Available(release("1.3.0")), updater.state)
+        updater.check(manual = true)
+        assertEquals(UpdateState.NoRelease, updater.state)
+    }
+
+    @Test
+    fun aDismissedFailureDoesNotComeBack() = runBlocking {
+        val updater = updater()
+        updater.onForeground()
+        installer.failDownload = true
+        updater.install(release("1.3.0"))
+        updater.postpone(release("1.3.0"))
+        updater.onForeground()
+        assertEquals(UpdateState.Available(release("1.3.0")), updater.state)
+    }
+
+    @Test
+    fun laterLastsUntilNextOpenedAndSkipLasts() = runBlocking {
+        val updater = updater()
+        val found = release("1.3.0")
+        updater.postpone(found)
+        assertFalse(updater.shouldOffer(found))
+        updater.onForeground()
+        assertTrue(updater.shouldOffer(found))
+        updater.skip(found)
+        assertFalse(updater().shouldOffer(found))
+        assertTrue(updater().shouldOffer(release("1.4.0")))
+    }
+
+    @Test
+    fun theOldSwitchStaysOff() {
+        settings.putString("updateWeekly", "off")
+        assertFalse(updater().auto)
+    }
+
+    @Test
+    fun backgroundDownloadNeverInstalls() = runBlocking {
+        val updater = updater()
+        updater.downloadInBackground = true
+        updater.check(manual = false)
+        assertEquals(UpdateState.Ready(release("1.3.0"), false), updater.state)
+        assertEquals(1, installer.downloads)
+        assertEquals(0, installer.installs)
+    }
+
+    @Test
+    fun updateNowWaitsForPermissionThenInstalls() = runBlocking {
+        val updater = updater()
+        updater.onForeground()
+        installer.allowed = false
+        updater.install(release("1.3.0"))
+        assertEquals(UpdateState.Ready(release("1.3.0"), true), updater.state)
+        installer.allowed = true
+        updater.onForeground() // back from the permission screen, within the gap
+        assertEquals(UpdateState.Ready(release("1.3.0"), false), updater.state)
+        updater.install(release("1.3.0"))
+        assertEquals(UpdateState.Installing(release("1.3.0")), updater.state)
+        updater.installCancelled()
+        assertEquals(UpdateState.Ready(release("1.3.0"), false), updater.state)
+        assertEquals(1, installer.installs)
+    }
+
+    @Test
+    fun anInstallAskedForInTheBackgroundIsOfferedAgain() = runBlocking {
+        val updater = updater()
+        updater.onForeground()
+        updater.onBackground()
+        updater.install(release("1.3.0"))
+        assertEquals(0, installer.installs)
+        updater.onForeground()
+        assertEquals(UpdateState.Ready(release("1.3.0"), false), updater.state)
+    }
+
+    @Test
+    fun leavingTheConfirmScreenDoesNotLeaveItStuck() = runBlocking {
+        val updater = updater()
+        updater.onForeground()
+        updater.install(release("1.3.0"))
+        updater.onBackground()
+        updater.onForeground()
+        assertEquals(UpdateState.Ready(release("1.3.0"), false), updater.state)
+        updater.installFailed("late")
+        assertEquals(UpdateState.Failed("late", release("1.3.0"), true), updater.state)
+    }
+
+    @Test
+    fun aBadDownloadIsReportedAndNotInstalled() = runBlocking {
+        val updater = updater()
+        updater.onForeground()
+        installer.failDownload = true
+        updater.install(release("1.3.0"))
+        assertEquals(UpdateState.Failed("cut short", release("1.3.0"), true), updater.state)
+        assertEquals(0, installer.installs)
     }
 }

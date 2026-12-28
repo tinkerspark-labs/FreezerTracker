@@ -41,8 +41,10 @@ fun canCheckForUpdates(context: Context): Boolean =
     context.checkSelfPermission(Manifest.permission.INTERNET) == PackageManager.PERMISSION_GRANTED
 
 private fun internetNote(context: Context): String = if (canCheckForUpdates(context)) {
-    "It uses the internet only to ask GitHub whether a newer version has been released, when you tap Check for updates " +
-        "and once a week when you open the app (you can switch the weekly check off above). Nothing about your list is sent. "
+    "It uses the internet to ask GitHub for a newer release and to download it: when you open the app or, if you switch " +
+        "on background downloads, while it is closed, at most once every 6 hours (Check for updates automatically switches " +
+        "this off), and when you tap Check for updates or Update now. " +
+        "A release is installed only when you tap Update now. Nothing about your list is sent. "
 } else {
     "It has no internet access. "
 }

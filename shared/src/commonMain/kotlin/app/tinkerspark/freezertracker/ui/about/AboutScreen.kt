@@ -40,7 +40,7 @@ fun AboutScreen(dishes: Int, portions: Int, updates: UpdateViewModel?, onBack: (
             if (updated != null) Text("Installed or updated: $updated", style = MaterialTheme.typography.bodyMedium)
         }
 
-        if (updates != null) UpdateSection(updates, app.versionName)
+        if (updates != null) UpdateSection(updates)
 
         SectionCard {
             Text("What's new", style = MaterialTheme.typography.titleMedium)

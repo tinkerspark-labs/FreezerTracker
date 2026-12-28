@@ -27,7 +27,6 @@ import app.tinkerspark.freezertracker.util.todayDayStart
 import app.tinkerspark.freezertracker.data.ItemRepository
 import app.tinkerspark.freezertracker.platform.PlatformBackHandler
 import app.tinkerspark.freezertracker.platform.SettingsStore
-import app.tinkerspark.freezertracker.platform.rememberAppInfo
 import app.tinkerspark.freezertracker.sheet.Paper
 import app.tinkerspark.freezertracker.ui.about.AboutScreen
 import app.tinkerspark.freezertracker.ui.about.UpdateDialog
@@ -106,9 +105,7 @@ fun FreezerTrackerApp(
 
     FreezerTrackerTheme(themeId = theme.value) {
         if (updates != null) {
-            val installed = rememberAppInfo().versionName
-            LaunchedEffect(Unit) { updates.onOpen(installed) }
-            UpdateDialog(updates, installed)
+            UpdateDialog(updates)
         }
         var currentScreen by rememberSaveable(stateSaver = ScreenSaver) {
             mutableStateOf<Screen>(Screen.List)

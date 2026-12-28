@@ -9,6 +9,15 @@ data class ReleaseNotes(val version: String, val title: String, val items: List<
  */
 val RELEASE_NOTES: List<ReleaseNotes> = listOf(
     ReleaseNotes(
+        version = "1.3.0",
+        title = "Updates inside the app",
+        items = listOf(
+            "Android: a newer version can now be downloaded and installed from inside the app. Nothing installs unless you tap Update now.",
+            "Android: automatic checks happen at most once every 6 hours. Check for updates on this screen works at any time.",
+            "Android: you can have updates downloaded in the background."
+        )
+    ),
+    ReleaseNotes(
         version = "1.2.4",
         title = "Select and delete, better dictation",
         items = listOf(
